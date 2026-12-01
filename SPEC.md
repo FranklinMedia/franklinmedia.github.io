@@ -1,3 +1,11 @@
+---
+id: architecture
+type: architecture-design
+status: active
+title: developer-skills-site — site specification
+parent: goal
+---
+
 # SPEC — developer-skills-site
 
 Personal portfolio and capability listing for Daniel Franklin. Single-page, static, no build
@@ -14,24 +22,11 @@ reason is recorded so a later change does not reintroduce the problem.
 
 ## 1. Purpose
 
-Present an AI engineer's capability to prospective clients and recruiters in one page, in
-under a minute of reading, without requiring a build pipeline or a runtime server.
-
-Three audiences, in priority order:
-
-1. **Prospective client** — needs to see AI capability backed by production engineering
-   credibility, and find a way to make contact fast.
-2. **Recruiter / platform** — scans for concrete tools, platform depth and delivery track
-   record.
-3. **Peer engineer** — arrives from the GitHub link and checks the technical claims.
+Purpose and audiences are defined in `goal` (`goal-and-requirements.md`).
 
 ## 2. Scope
 
-**In scope.** One page containing: hero, about statement, skill inventory with filtering,
-selected engagements, working method, contact.
-
-**Out of scope.** No blog, no CMS, no analytics, no contact form, no CV download, no second
-page, no build tooling, no framework runtime. GitHub is the single outbound contact route.
+In-scope capabilities and non-goals are defined in `goal`.
 
 ## 3. Constraints
 

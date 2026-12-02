@@ -34,7 +34,7 @@ One page containing:
 - the working method
 - a contact section with GitHub as the outbound route
 
-The full page is readable and navigable with JavaScript CDNs blocked and with reduced
+The full page is readable and navigable with the library scripts blocked and with reduced
 motion requested. How each capability is built is specified in `architecture`.
 
 ## Non-goals

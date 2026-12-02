@@ -2,13 +2,16 @@
 
 Personal portfolio site for Daniel Franklin, built with Hugo. Dark reference aesthetic,
 dot-matrix hero name, GSAP + Lenis scroll work, degrades to a full static render without
-them.
+them. Every dependency ships with the site: no CDN, no font service, no third-party
+origin is contacted at runtime.
 
 - `hugo.toml` — site configuration: base URL, params, markup settings
 - `content/` — all the copy: `sections/` (one file per page section), `skills/` (one file
   per skill, 24), `engagements/` (one file per engagement, 6)
 - `layouts/` — the page and one partial per section
 - `assets/css/style.css`, `assets/js/app.js` — the stylesheet and the script
+- `assets/vendor/js/` — vendored GSAP 3.12.5, ScrollTrigger and Lenis 1.1.13
+- `assets/vendor/fonts/` — self-hosted Big Shoulders Display and Familjen Grotesk (woff2)
 - `static/` — logo, social card and favicons, copied to the site root as-is
 - `.github/workflows/pages.yml` — builds the site and deploys it to GitHub Pages
 - `SPEC.md` — the site specification: design system, behaviour, accessibility, deployment,

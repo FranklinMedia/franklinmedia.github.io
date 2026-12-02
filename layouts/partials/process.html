@@ -1,0 +1,13 @@
+{{ $section := site.GetPage "/sections/process" }}
+<section class="process pad" id="process">
+  <div class="kick rv"><i></i><b>04</b> {{ $section.Params.kicker }}</div>
+  <div class="steps">
+    {{ range $section.Params.steps }}
+    <div class="step rv"><span class="n">{{ .n }}</span><h3>{{ .title }}</h3><p>{{ .body }}</p><span class="tag">{{ .tag }}</span></div>
+    {{ end }}
+  </div>
+  <div class="manifesto">
+    <h3 class="rv">{{ $section.Params.manifesto | safeHTML }}</h3>
+    <p class="rv">{{ $section.Params.manifesto_body }}</p>
+  </div>
+</section>

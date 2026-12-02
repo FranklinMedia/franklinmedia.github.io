@@ -1,0 +1,11 @@
+{{ $hero := site.GetPage "/sections/hero" }}
+<section class="hero">
+  <canvas id="dots" aria-hidden="true"></canvas>
+  <h1 class="sr-only">{{ site.Title }}</h1>
+  <div class="hero-meta">
+    <div class="lead rv">{{ $hero.Params.lead | safeHTML }}</div>
+    <p class="rv">{{ $hero.Params.para1 }}</p>
+    <p class="rv">{{ $hero.Params.para2 }}</p>
+    <div class="scroll rv"><i></i>{{ $hero.Params.scroll }}</div>
+  </div>
+</section>

@@ -1,0 +1,23 @@
+baseURL = "https://franklinmedia.io/"
+locale = "en-GB"
+title = "Daniel Franklin — AI Systems & Full-Stack Engineer"
+enableRobotsTXT = true
+disableKinds = ["RSS", "taxonomy", "term"]
+
+[params]
+  author = "Daniel Franklin"
+  description = "Daniel Franklin designs, trains, and deploys production-grade AI systems on a 20+ year C#, .NET and React foundation."
+  ogDescription = "Production-grade AI systems — fine-tuning, agent harnesses, evaluation and observability — on a 20+ year C#, .NET and React foundation."
+  image = "og.png"
+  imageWidth = 1200
+  imageHeight = 630
+  github = "https://github.com/d-franklin"
+  githubLabel = "github.com/d-franklin"
+  themeColor = "#09090A"
+
+[markup]
+  [markup.goldmark.renderer]
+    unsafe = true
+  [markup.tableOfContents]
+    startLevel = 2
+    endLevel = 3

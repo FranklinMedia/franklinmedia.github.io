@@ -1,16 +1,18 @@
 # developer-skills-site
 
-Single-file portfolio site for Daniel Franklin. Dark reference aesthetic, dot-matrix hero
-name, GSAP + Lenis scroll work, degrades to a full static render without them.
+Personal portfolio site for Daniel Franklin, built with Hugo. Dark reference aesthetic,
+dot-matrix hero name, GSAP + Lenis scroll work, degrades to a full static render without
+them.
 
-- `index.html` — the entire site, no build step
+- `hugo.toml` — site configuration: base URL, params, markup settings
+- `content/` — all the copy: `sections/` (one file per page section), `skills/` (one file
+  per skill, 24), `engagements/` (one file per engagement, 6)
+- `layouts/` — the page and one partial per section
+- `assets/css/style.css`, `assets/js/app.js` — the stylesheet and the script
+- `static/` — logo, social card and favicons, copied to the site root as-is
+- `.github/workflows/pages.yml` — builds the site and deploys it to GitHub Pages
 - `SPEC.md` — the site specification: design system, behaviour, accessibility, deployment,
   verification record and known limitations
-- `logo.svg` — Franklin Media mark, used in the header
-- `og.png` — 1200x630 social card, dot-matrix name in the site palette
-- `favicon.svg` — a single acid `#D4FF3F` dot on a transparent background, matching the
-  custom cursor; plus `favicon-16.png`, `favicon-32.png` and a multi-size `favicon.ico`
-  as raster fallbacks
 
 `SPEC.md` is not deployed. It documents the site as built and records two measured
 accessibility gaps that were deliberately deferred rather than missed: the filter button
@@ -21,27 +23,31 @@ measurements in `SPEC.md` section 16.
 ## Local preview
 
 ```sh
-python3 -m http.server 8099
+hugo server
 ```
+
+To preview the built output exactly as it is deployed:
+
+```sh
+hugo
+python3 -m http.server 8099 --directory public
+```
+
+Hugo `0.170.1` is the version the site is verified against.
 
 ## Deployment
 
 The live domain `franklinmedia.io` is served by **FranklinMedia/franklinmedia.github.io**
-(branch `main`, path `/`, `CNAME` = `franklinmedia.io`). This repo has no remote and is not
-the Pages source — publishing means copying files into that repo's root.
+(`CNAME` = `franklinmedia.io`), which is this repository. The Hugo source lives here, and
+GitHub Actions builds it and publishes `public/` to GitHub Pages on every push to `main`.
+
+One-time repository setting: **Settings → Pages → Build and deployment → Source must be
+"GitHub Actions"**, not "Deploy from a branch". The built site is not committed to the
+repository, so the legacy branch source would serve the source tree.
 
 ```sh
-cp index.html logo.svg og.png favicon.svg favicon-16.png favicon-32.png favicon.ico \
-  <clone-of>/FranklinMedia/franklinmedia.github.io/
+git push origin main
 ```
 
-All seven files must be copied together. `og.png` is referenced by absolute URL as
-`https://franklinmedia.io/og.png` in `og:image` and `twitter:image`, so until it is pushed
-alongside `index.html` the social card is a 404. `logo.svg` and the favicons are referenced
-by relative path and fall back to the browser default if missing. `favicon.ico` also
-answers the implicit `/favicon.ico` request that browsers and link-preview scrapers make,
-which currently 404s on the live domain.
-
-That repo also holds `output.css`, `Logo2_new-min.png` and `Logo2_TM_min.svg` from an older
-Franklin Media splash page. The portfolio does not reference them, but they can be left in
-place unless the splash page is being replaced wholesale.
+The workflow pins Hugo `0.170.1` and does not override `baseURL`, so canonical and Open
+Graph URLs stay on `franklinmedia.io` rather than the `*.pages.dev` preview domain.

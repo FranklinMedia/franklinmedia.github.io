@@ -1,5 +1,11 @@
 # Hugo vs Astro for `developer-skills-site`
 
+**Outcome: Hugo was adopted.** The site is now built by Hugo 0.170.1, with the copy in
+`content/`, the templates in `layouts/` and the assets in `assets/`. The two card grids
+are rendered at build time, so the site no longer depends on JavaScript to show its
+skills or its engagements. The findings below still hold; the migration notes at the end
+record what the adoption changed.
+
 **Research only. No files in `developer-skills-site/` were modified.**
 
 Method: both generators were installed, and the real site was ported into each — the
@@ -358,3 +364,34 @@ boot script, 157 MB of dependencies, and 0.9–1.8 s builds.
 
 Everything above was built in `/tmp/ssg-spike` (throwaway) and has been cleaned up.
 `developer-skills-site/` is untouched — `git status` shows only your untracked `.idea/`.
+
+---
+
+## What the adoption changed
+
+All seven migration items in this report were applied, and the "Recommendation paths"
+section's Option 3 was taken.
+
+| Item from this report | Outcome |
+|---|---|
+| 1. `renderSkills()` must query the DOM | Done — it toggles `hidden` on the server-rendered `.sk-group` and `.sk-card` nodes |
+| 2. `renderFilters()` must not replace the buttons | Done — it only moves `aria-pressed`; the counts are rendered by Hugo |
+| 3. The CSS needs a `[hidden]` rule | Done — `.sk-card[hidden],.sk-group[hidden]{display:none!important}`, scoped, not blanket |
+| 4. The GSAP scrub counter must read the DOM | Done — it counts `#track .card` |
+| 5. An `html.no-js` CSS fallback is required | Done — four rules, mirroring the `no-pin` block |
+| 6. The `<noscript>` block must be deleted | Done |
+| 7. The boot script must stay a classic script in `<head>` | Done — it is inlined in `layouts/partials/head.html` |
+
+Two things this report did not anticipate:
+
+- **Hugo has no paragraph render hook.** Markdown paragraphs cannot be given a class, so
+  prose that needs the `.rv` reveal class (the hero paragraphs, the manifesto paragraph,
+  the contact paragraph) lives in front matter and is rendered by the template. Prose
+  whose wrapper carries the class, such as the two about paragraphs, stays in the body.
+- **The output is no longer a single self-contained file.** CSS and JS are separate
+  fingerprinted assets with subresource integrity, which means the deploy step changes
+  from copying named files to deploying a directory.
+
+Verified against the pre-migration site on five paths (CDN available, CDN blocked, reduced
+motion, mobile, scripting disabled) plus the filter and search states: every observable
+value matches except the intended differences. See `SPEC.md` section 18.

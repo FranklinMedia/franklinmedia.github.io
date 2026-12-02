@@ -1,21 +1,21 @@
 # SPEC — developer-skills-site
 
-Personal portfolio and capability listing for Daniel Franklin. Single-page, static, no build
-step. Dark editorial aesthetic, dot-matrix hero, horizontally pinned engagement track.
+Personal portfolio and capability listing for Daniel Franklin. Single-page, static, built
+with Hugo. Dark editorial aesthetic, dot-matrix hero, horizontally pinned engagement track.
 
 This document specifies the site as built. Where a behaviour was chosen for a reason, the
 reason is recorded so a later change does not reintroduce the problem.
 
 - **Status:** shipped to `https://franklinmedia.io`
-- **Source of truth:** `index.html` in this repository
-- **Last verified:** 2026-12-01
+- **Source of truth:** the Hugo source in this repository — `content/`, `layouts/`, `assets/`
+- **Last verified:** 2026-12-02, against the Hugo build
 
 ---
 
 ## 1. Purpose
 
 Present an AI engineer's capability to prospective clients and recruiters in one page, in
-under a minute of reading, without requiring a build pipeline or a runtime server.
+under a minute of reading, without requiring a runtime server.
 
 Three audiences, in priority order:
 
@@ -31,42 +31,85 @@ Three audiences, in priority order:
 selected engagements, working method, contact.
 
 **Out of scope.** No blog, no CMS, no analytics, no contact form, no CV download, no second
-page, no build tooling, no framework runtime. GitHub is the single outbound contact route.
+page, no framework runtime. GitHub is the single outbound contact route.
+
+The site is one page with one stylesheet and one script. It is not a multi-page site and
+carries no per-page component model, so a static site generator is used for the build and
+for the content, not for routing.
 
 ## 3. Constraints
 
 | # | Constraint | Reason |
 |---|---|---|
-| C1 | Single `index.html`, inline CSS and JS | No build step, no dependency install, editable in any text editor |
-| C2 | No framework runtime | React/Vue would add a build and a hydration cost for a page with no shared state |
+| C1 | One Hugo build produces the site; CSS and JS are separate fingerprinted assets | The content lives in `content/` and the markup in `layouts/`, so a template and a copy edit are different jobs |
+| C2 | No framework runtime | React/Vue would add a hydration cost for a page with no shared state; Hugo renders static HTML and ships no runtime |
 | C3 | Third-party JS is optional, never required | Site must be fully readable and navigable with all CDNs blocked |
 | C4 | Fonts are the only render-blocking third-party asset | Prevents flash of unstyled fallback |
 | C5 | Single page, hash-anchored navigation | No routing needed for six sections |
-| C6 | Deployable by copying files into a GitHub Pages repo | The live domain is served from `FranklinMedia/franklinmedia.github.io` |
+| C6 | Deployed by GitHub Actions from this repository | The live domain is served from `FranklinMedia/franklinmedia.github.io`, which now holds the Hugo source |
 | C7 | Works with `prefers-reduced-motion: reduce` | Motion is decorative; nothing is communicated by it |
+| C8 | No `node_modules`, no lockfile | The toolchain is one static Hugo binary |
 
 ## 4. File manifest
 
-All files are required for a correct deployment. They are copied together.
+Source layout of the repository:
 
-| File | Role | Referenced |
+| Path | Role |
+|---|---|
+| `hugo.toml` | Site configuration: base URL, params, markup and build settings |
+| `content/_index.md` | Home page front matter: title, description, keywords |
+| `content/sections/*.md` | One file per section: hero, about, skills, work, process, contact |
+| `content/skills/*.md` | One file per skill: 24 files, front matter carries name, group, tag, blurb |
+| `content/engagements/*.md` | One file per engagement: 6 files, front matter carries type, period, description, tags |
+| `layouts/index.html` | The single page: composes the six section partials |
+| `layouts/partials/*.html` | One partial per section plus `head.html` and `scripts.html` |
+| `assets/css/style.css` | The whole stylesheet, source form |
+| `assets/js/app.js` | The whole script, source form |
+| `static/logo.svg` | Franklin Media mark shown in the header |
+| `static/og.png` | 1200x630 social card, dot-matrix name in site palette |
+| `static/favicon.svg` | Single acid `#D4FF3F` dot on transparent background |
+| `static/favicon-16.png`, `static/favicon-32.png` | Raster fallbacks |
+| `static/favicon.ico` | Multi-size fallback, also answers the implicit `/favicon.ico` request |
+| `.github/workflows/pages.yml` | Builds the site and deploys it to GitHub Pages |
+
+Build output in `public/`:
+
+| Path | Role | Referenced |
 |---|---|---|
-| `index.html` | The entire site: markup, inline CSS, inline JS | — |
-| `logo.svg` | Franklin Media mark shown in the header | relative path |
-| `og.png` | 1200x630 social card, dot-matrix name in site palette | **absolute** `https://franklinmedia.io/og.png` |
-| `favicon.svg` | Single acid `#D4FF3F` dot on transparent background | relative path |
-| `favicon-16.png` | Raster fallback | relative path |
-| `favicon-32.png` | Raster fallback | relative path |
-| `favicon.ico` | Multi-size fallback, also answers the implicit `/favicon.ico` request | relative path |
+| `index.html` | The whole page | — |
+| `css/style.min.<hash>.css` | Stylesheet, minified and fingerprinted | relative path, with SRI |
+| `js/app.min.<hash>.js` | Script, minified and fingerprinted | relative path, with SRI, `defer` |
+| `logo.svg` | Header mark | relative path |
+| `og.png` | Social card | **absolute** `https://franklinmedia.io/og.png` |
+| `favicon.svg`, `favicon-16.png`, `favicon-32.png`, `favicon.ico` | Favicons | relative path |
+| `robots.txt`, `sitemap.xml` | Generated by Hugo | — |
 
-`og.png` is referenced by absolute URL, so until it is published alongside `index.html` the
-social card is a 404 even though the page renders correctly.
+`og.png` is referenced by absolute URL, so it must be published at the domain root; Hugo
+copies it verbatim from `static/`, so it keeps that path.
 
 ## 5. Architecture
 
 ```
-index.html
-├── <head>          meta, Open Graph, Twitter card, fonts, inline <style>
+content/ + layouts/  (Hugo build)
+├── content/_index.md        home front matter
+├── content/sections/*.md    section copy
+├── content/skills/*.md      24 skills
+├── content/engagements/*.md 6 engagements
+└── layouts/
+    ├── index.html           the page
+    ├── partials/head.html   meta, Open Graph, fonts, stylesheet, boot script
+    ├── partials/nav.html    fixed header
+    ├── partials/mnav.html   mobile menu overlay (dialog)
+    ├── partials/hero.html   canvas dot-matrix + meta row
+    ├── partials/about.html statement, prose, chip list, stats
+    ├── partials/skills.html filter bar + grouped skill cards
+    ├── partials/work.html   pinned horizontal engagement track
+    ├── partials/process.html three method steps + manifesto
+    ├── partials/contact.html headline, contact block, footer
+    └── partials/scripts.html CDN scripts + the fingerprinted app script
+
+public/index.html
+├── <head>          meta, Open Graph, Twitter card, fonts, external stylesheet
 ├── <body>
 │   ├── .skip        skip link
 │   ├── header.nav   fixed header: logo + 4 anchors + mobile toggle
@@ -79,16 +122,21 @@ index.html
 │   │   ├── #process     three method steps + manifesto
 │   │   └── #contact     headline, contact block, footer
 │   ├── .cur        custom cursor
-│   └── <script>    inline: data, filters, menu, matrix, scroll effects, cursor
+│   └── <script>    external, deferred: filters, menu, matrix, scroll effects, cursor
 └── CDN (optional)  GSAP 3.12.5 + ScrollTrigger, Lenis 1.1.13
 ```
 
-All page content lives in the inline `<script>` data arrays, not the HTML markup, so
-content edits touch one place. The HTML holds only section scaffolding.
+All page content lives in `content/`, not in the templates, so content edits touch one
+place and never a layout. The templates hold only section scaffolding.
+
+**Boot script.** `layouts/partials/head.html` inlines a two-line classic script that swaps
+`html.no-js` for `html.js` (or `html.reduce`). It must stay inline and classic: the reveal
+animation is gated on the `js` class, so a deferred swap would paint the content visible,
+then hide it, then reveal it.
 
 **Dependency policy.** GSAP and Lenis load from CDN and are used only for scroll-linked
 motion. The code path is guarded by `if (window.gsap && window.ScrollTrigger && !REDUCE)`
-with a `else` branch that restores every hidden element. No feature is exclusive to the
+with an `else` branch that restores every hidden element. No feature is exclusive to the
 animated path.
 
 ## 6. Design system
@@ -196,7 +244,8 @@ Card data:
 | 06 | Lead | Backend and frontend developer | Jun 2015 – Feb 2017 |
 
 Cards 01 and 02 are the current and flagship engagements and carry the most weight in the
-page order. A `<noscript>` list restates the six engagements as plain text.
+page order. The cards are rendered at build time, so there is no `<noscript>` list: with
+scripting off, all six cards are in the document and reachable.
 
 ### 7.5 Process `#process`
 
@@ -214,25 +263,31 @@ GitHub is the only contact channel. Any addition must not displace it.
 
 ## 8. Data model
 
-Two arrays in the inline script drive the dynamic content.
+Content lives in `content/`, one file per item, and is read by the templates at build time.
 
-**`GROUPS`** — five categories, 24 skills total.
+**Skills** — `content/skills/<slug>.md`, 24 files. Front matter carries `title` (the skill
+name), `group` (the category id), `tag` (the label shown on the card and matched by
+search), `blurb` and `weight` (the order within the group). The five groups and their
+order are declared in `content/skills/_index.md` under `groups`.
 
-| id | Label | Count |
-|---|---|---|
-| `ai` | AI Systems | 6 |
-| `backend` | Backend | 6 |
-| `frontend` | Frontend | 5 |
-| `data` | Data & Messaging | 4 |
-| `infra` | Infrastructure | 3 |
+The category id and the card tag are different things: the `data` group is labelled
+"Data & Messaging" but its cards carry the tags `Data` and `Messaging`.
 
-Each skill is `{ name, tag, blurb }`. `tag` is the category-level label shown on the card
-and is matched by search.
+**Engagements** — `content/engagements/<slug>.md`, 6 files. Front matter carries `title`,
+`type`, `period`, `description`, `tags` (the technology pills) and `weight`.
 
-**`P`** — the six engagement records, each `[type, title, period, description, ...tags]`.
+**Sections** — `content/sections/<name>.md`, 6 files. Front matter carries the structured
+copy for that section — the hero lead, the about statement, chips, stats, the process
+steps, the manifesto — and the body holds the prose paragraphs that are wrapped by an
+element able to carry the `.rv` reveal class.
 
-Both are rendered through `esc()`, which escapes `& < > "`. Skill content is author-controlled
-and never user-supplied, but escaping is applied uniformly rather than per-field.
+Escaping is the template's job: Hugo escapes what it renders, so the hand-written `esc()`
+helper that used to wrap the two inline data arrays is gone. Text that is meant to carry
+inline markup — the hero lead, the manifesto statement, the contact headline — is passed
+through `safeHTML` and is author-controlled.
+
+**Skill search.** Each rendered card carries `data-search`, the lowercased concatenation of
+name, blurb and tag, so the filter compares one string instead of three.
 
 ## 9. Behaviour
 
@@ -330,19 +385,30 @@ vertically at every width, exactly as the narrow-viewport layout already does:
 document.documentElement.classList.add('no-pin');
 ```
 
-Note that JavaScript-off visitors are already covered by the `<noscript>` block in the
-work section, which lists the six engagements as plain text. The `no-pin` fallback is for
-the two cases JS is running but the pinned scrub cannot: no GSAP, and reduced motion.
+Note that the `no-pin` fallback covers the two cases where JS is running but the pinned
+scrub cannot: no GSAP, and reduced motion. The JavaScript-off case is covered separately,
+by the `html.no-js` rules below.
 
 ```css
 :where(html.no-pin) .pin{height:auto;display:block;overflow-x:auto}
 :where(html.no-pin) .track{flex-direction:column;padding:0 var(--pad);transform:none!important;gap:16px}
 ```
 
-The narrow-viewport block carries the same declarations. `:where()` keeps both rule sets
-at the same specificity, so the narrow-viewport rules — which come later in the
-stylesheet — take precedence at mobile widths and the two layouts cannot silently
-diverge if one is edited.
+**The JavaScript-off case.** `no-pin` is set by JavaScript, so a visitor with scripting
+disabled never gets it, and the track would stay horizontal inside `.pin{overflow:hidden}`
+with four of the six cards clipped and unreachable. The markup ships `class="no-js"` on
+`<html>` and the inline boot script removes it as soon as it runs, so `html.no-js` matches
+exactly when scripting is off. The same declarations stack the track:
+
+```css
+:where(html.no-js) .pin{height:auto;display:block;overflow-x:auto}
+:where(html.no-js) .track{flex-direction:column;padding:0 var(--pad);transform:none!important;gap:16px}
+```
+
+`:where()` keeps all three rule sets — `no-pin`, `no-js` and the narrow-viewport block —
+at the same specificity, so the narrow-viewport rules, which come later in the
+stylesheet, take precedence at mobile widths and the layouts cannot silently diverge if
+one is edited.
 
 **The class is capability-driven, not width-driven.** It is set once, in the `else`
 branch of the scroll-effect block, because whether the pinned scrub can run depends on
@@ -365,6 +431,7 @@ Verified reachability of all six cards:
 | Desktop, CDNs available | row, pinned | 4 by design, all reachable by scrubbing to `06` | shown |
 | Desktop, no CDN | column | 0 | hidden |
 | Desktop, reduced motion | column | 0 | hidden |
+| Desktop, scripting off | column | 0 | hidden |
 | Mobile | column | 0 | hidden |
 
 ### 9.5 Reveal animations
@@ -418,10 +485,22 @@ inverts to the background colour and reads "Read". Hidden entirely on touch devi
 
 ### 9.8 Skills filtering
 
-`renderSkills()` runs on filter click and on every keystroke in the search field. It
-filters groups by category, then filters skills within a group by the query, then rebuilds
-the group markup. The visible count, the empty state and the `NN / 24 shown` counter all
-update from the same pass.
+The skill cards are rendered at build time. `renderSkills()` runs on filter click and on
+every keystroke in the search field: it filters by category, then by the query, then hides
+the cards that do not match. It toggles the `hidden` attribute on the card nodes and on
+the group nodes, and updates the per-group count, the empty state and the `NN / 24 shown`
+counter from the same pass.
+
+Two details make that work:
+
+- **`.sk-card[hidden]` needs an explicit rule.** `.sk-card` sets `display:flex`, which
+  beats the user agent's `[hidden]` rule, so a filtered-out card would stay visible.
+  `.sk-card[hidden],.sk-group[hidden]{display:none!important}` closes that. A blanket
+  `[hidden]{display:none!important}` is wrong — it outranks the mobile menu's
+  `.mnav{display:flex!important}` and breaks the closed overlay.
+- **The filter buttons are not rebuilt.** They are rendered at build time with their
+  counts, and the script only moves `aria-pressed` to the active category. Rebuilding
+  them would throw away the server-computed counts.
 
 ## 10. Accessibility
 
@@ -474,26 +553,32 @@ breakpoint change rather than left active.
 
 ## 14. Deployment
 
-The live domain is served by **`FranklinMedia/franklinmedia.github.io`** (branch `main`,
-path `/`, `CNAME` = `franklinmedia.io`). This repository has no remote and is not the Pages
-source. Publishing means copying the seven files into that repository's root.
+The live domain is served by **`FranklinMedia/franklinmedia.github.io`**, which holds this
+repository's Hugo source (`CNAME` = `franklinmedia.io`). `.github/workflows/pages.yml`
+builds the site with Hugo and publishes `public/` through GitHub Pages.
+
+Publishing is a push to `main`. The Pages build source must be set to **GitHub Actions**
+(once, in repository settings) rather than the legacy branch-and-path source, because the
+built site is no longer committed to the repository root.
 
 ```sh
-cp index.html logo.svg og.png favicon.svg favicon-16.png favicon-32.png favicon.ico \
-  <clone-of>/FranklinMedia/franklinmedia.github.io/
+hugo                    # builds into public/
+hugo server             # local preview on :1313
 ```
 
-All seven files must be copied together. That repository also holds `output.css`,
-`Logo2_new-min.png` and `Logo2_TM_min.svg` from an older Franklin Media splash page. The
-portfolio does not reference them; they can stay unless the splash page is being replaced
-wholesale.
+The workflow pins Hugo `0.170.1` and does not override `baseURL`, so the canonical and
+Open Graph URLs stay on `franklinmedia.io` rather than the `*.pages.dev` preview domain.
+
+Locally, `python3 -m http.server 8099` inside `public/` serves the built site, which is
+how the checks in section 15 are run.
 
 ## 15. Verification
 
-Run against a local server:
+Build and serve:
 
 ```sh
-python3 -m http.server 8099
+hugo
+python3 -m http.server 8099 --directory public
 ```
 
 Checks that must pass before any change is considered done:
@@ -505,21 +590,31 @@ Checks that must pass before any change is considered done:
    their descriptions visible and none sitting outside the viewport. DOM presence alone
    does not prove this — a horizontal track inside `overflow: hidden` keeps every card in
    the DOM while stranding the ones past the first three.
-2. **Logo integrity.** At 1280x620, scroll to 40px. The logo is clean white, with no
+2. **Scripting-off render.** With JavaScript disabled, all 24 skill cards, all 6 work
+   cards, the 6 filter buttons, the 3 process steps and the 4 stats are in the document
+   and visible, and the work track is stacked with every card laid out inside the
+   viewport. This is the case the build exists to cover: the cards are rendered at build
+   time, so nothing is missing and nothing is stranded.
+3. **Logo integrity.** At 1280x620, scroll to 40px. The logo is clean white, with no
    inverted dots punching through the wordmark.
-3. **Blend release.** The nav's `mix-blend-mode` is `difference` at scroll 0 and `normal`
+4. **Blend release.** The nav's `mix-blend-mode` is `difference` at scroll 0 and `normal`
    once scrolled, on every viewport from 1366x640 to 1920x1080.
-4. **Filter.** Searching `kafka` yields 1 card; clearing it restores 24.
-5. **Anchor offsets.** Clicking each nav anchor lands the section heading below the header
+5. **Filter.** Searching `kafka` yields 1 card; clearing it restores 24.
+6. **Anchor offsets.** Clicking each nav anchor lands the section heading below the header
    with the header not overlapping it.
-6. **Reduced motion.** With `prefers-reduced-motion: reduce` emulated, no animation runs
+7. **Reduced motion.** With `prefers-reduced-motion: reduce` emulated, no animation runs
    and every `.rv` element is visible. The work track must stack and all 6 cards must be
    reachable.
-7. **Mobile.** At 390x844, the menu toggle opens an overlay, focus lands on the first
+8. **Mobile.** At 390x844, the menu toggle opens an overlay, focus lands on the first
    link, Escape closes it, and the work cards stack vertically. Load the page cold in a
    fresh tab: the overlay's `visibility` must flip instantly on open, otherwise the links
    have no focusable children and `focus()` fails silently, leaving the keyboard on the
    toggle with no error in the console.
+
+**Parity check.** The pre-Hugo site and the Hugo build must agree on every observable
+value above, except for the deliberate differences: the cards exist with scripting off,
+the `<noscript>` list is gone, and the filtered-out cards are hidden rather than removed
+from the DOM.
 
 ## 16. Known limitations
 
@@ -557,16 +652,22 @@ Checks that must pass before any change is considered done:
   they carry `cursor: pointer`, but they are `<article>` elements with no link target, so
   the affordance promises something that does not happen. Either give each card a
   destination or remove the pointer and the cursor label.
-- **The "24" in `/ 24 shown` is hardcoded** in the markup while the shown count is dynamic.
-  Correct today because the total is fixed at 24, but it will drift if a skill is added.
-- **`esc()` does not escape apostrophes.** Safe for the current text content, which is
-  never placed inside a single-quoted attribute, but a latent trap if that changes.
+- **`esc()` does not escape apostrophes.** Gone with the inline data arrays; Hugo escapes
+  what it renders, and the text that carries inline markup is author-controlled.
 - **Filter button accessible names** are `"Label, N skills"` while the visible text is
   `"Label N"`. The visible label is contained in the accessible name, so this satisfies
   WCAG 2.5.3, but the two forms differ.
 - **The desktop nav has no About link.** The mobile menu has five entries including
   About; the desktop header has four and omits it, since About is the first section below
   the fold. Not a defect, but the two navigations are not equivalent.
+
+### Resolved by the build
+
+- **The scripting-off gap is closed.** Before the Hugo build, a visitor without
+  JavaScript saw no skill cards, no engagement cards and no filter buttons — the whole
+  grid was assembled by the inline script. The cards are now rendered at build time, so
+  with scripting off the page shows all 24 skills, all 6 engagements and the filter bar,
+  and the engagement track stacks instead of clipping four of its cards.
 
 ### Deployment gaps
 
@@ -596,7 +697,22 @@ Checks that must pass before any change is considered done:
   diverge the moment either is edited. `:where(html.no-pin)` sits at 0,2,0 — level with
   both — so the later narrow-viewport rules win at mobile widths and the base rule's
   `max-height: 0` is overridden by source order in the stacked paths.
-- **Keep the content in the data arrays.** Markup holds scaffolding only.
+- **Keep the content in `content/`.** Templates hold scaffolding only: copy lives in
+  `content/sections/`, `content/skills/` and `content/engagements/`, and every edit to it
+  is a front matter or body edit, never a template edit.
+- **Never give a content page a rendered output.** The skill, engagement and section
+  files carry `build: { render: never }` in front matter, so they stay out of the published
+  output while remaining in the site collections the templates read. `build: { list:
+  never }` must not be used on them: it removes them from the collections and the page
+  goes blank.
+- **Keep the boot script inline and classic.** The `html.no-js` to `html.js` swap is in
+  `layouts/partials/head.html` as an inline script. Moving it into the fingerprinted
+  bundle would defer it, and the reveal gate is keyed on the `js` class.
+- **Hugo has no paragraph render hook.** A paragraph cannot be given a class from a
+  markdown body. Prose that needs the `.rv` reveal class — the hero paragraphs, the
+  manifesto paragraph, the contact paragraph — is therefore front matter fields rendered
+  by the template. Prose whose wrapper carries the class, such as the two about
+  paragraphs, can stay in the body.
 - **Preserve the nav height at 66px.** The header height feeds `navH()` for Lenis scroll
   offsets and the 80px `scroll-padding-top` for the no-CDN path. Changing the logo height
   without updating both breaks anchor alignment.
@@ -621,9 +737,11 @@ specification, across viewports 1280x620, 1366x640, 1366x768, 1440x900, 1920x108
 | Check | Result |
 |---|---|
 | No-CDN render | 24 cards, 6 work cards, 3 steps, 4 stats, logo loaded, all `.rv` visible, nav solid on scroll, all 6 work cards laid out and reachable with descriptions visible, 0 console errors |
+| Scripting-off render | 24 skill cards, 6 work cards and 6 filter buttons in the document and visible; work track stacked, 0 cards outside the viewport; no `<noscript>` duplicate |
 | Logo integrity | The wordmark renders clean white with no inverted dots at scrollY 40; the nav blend is `normal`. About 160 matrix dots do overlap the logo's glyph area at that scroll position — they sit behind the solid logo rather than inverting it, which is the point of releasing the blend early |
 | Blend release | `difference` at scroll 0, `normal` once scrolled, across all four desktop viewports |
-| Filter | `kafka` → 1 card, counter `01`; cleared → 24 cards, counter `24`; category `infra` → 3 cards, counter `03`; no match → 0 cards with the empty state shown |
+| Filter | `kafka` → 1 card, counter `01`; cleared → 24 cards, counter `24`; category `ai` → 6 cards, counter `06`; no match → 0 cards with the empty state shown |
+| Parity against the pre-Hugo site | Every measured value identical across five paths (CDN, no-CDN, reduced motion, mobile, and the filter and search states): card counts, group counts, filter button count and `aria-pressed`, visible card counts, the `sk-n` counter, the track direction, cards outside the viewport, `htmlClass`, ScrollTrigger registrations, menu focus behaviour and console errors. The only differences are the intended ones: the cards exist with scripting off, the `<noscript>` list is gone, and filtered-out cards are hidden rather than removed from the DOM |
 | Anchor offsets | All four desktop nav links land the section top at 80px, clearing the 66px header; hash updated |
 | Reduced motion | `reduce` class applied, all 31 statement words lit, no Lenis instance, all `.rv` visible, custom cursor at `opacity: 0` |
 | Mobile | Menu toggle opens the overlay, focus lands on the first menu link, Tab advances to the second, Escape closes it and returns focus to the toggle; work cards stack vertically with descriptions always visible |
@@ -637,6 +755,7 @@ layout is the one feature that depends entirely on GSAP:
 | Desktop, CDNs available | row, pinned | 4 by design; scrubbing to the end brings card 06 fully into view and the counter reads `06` | collapsed until hover | shown |
 | Desktop, no CDN | column | 0 | visible | hidden |
 | Desktop, reduced motion | column | 0 | visible | hidden |
+| Desktop, scripting off | column | 0 | visible | hidden |
 | Mobile | column | 0 | visible | hidden |
 
 Two resize cases were checked as well, since a capability-driven class could go stale if

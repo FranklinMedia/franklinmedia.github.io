@@ -1,0 +1,16 @@
+{{ $about := site.GetPage "/sections/about" }}
+<section class="statement pad" id="about">
+  <div class="kick rv"><i></i><b>01</b> {{ $about.Params.kicker }}</div>
+  <p class="say" id="say">{{ $about.Params.statement }}</p>
+  <div class="pr-text rv" style="margin-top:clamp(40px,5vw,80px)">
+    {{ $about.Content }}
+  </div>
+  <div class="skills rv">
+    {{ range $about.Params.chips }}<span>{{ . }}</span>{{ end }}
+  </div>
+  <div class="stats">
+    {{ range $about.Params.stats }}
+    <div class="stat rv"><span class="v"><span data-n="{{ .value }}">{{ .value }}</span>{{ with .suffix }}<sup>{{ . }}</sup>{{ end }}</span><span class="l">{{ .label }}</span></div>
+    {{ end }}
+  </div>
+</section>

@@ -1,0 +1,14 @@
+{{ $section := site.GetPage "/sections/contact" }}
+<section class="contact pad" id="contact">
+  <div class="kick rv"><i></i><b>05</b> {{ $section.Params.kicker }}</div>
+  <h2 class="disp">{{ $section.Params.heading | safeHTML }}</h2>
+  <div class="crow">
+    <p class="rv">{{ $section.Params.availability }}</p>
+    <a class="mail rv" href="{{ site.Params.github }}">{{ site.Params.githubLabel }}</a>
+    <a class="mag rv" href="{{ site.Params.github }}"><span>Open<br>GitHub</span></a>
+  </div>
+  <div class="links">
+    <a href="{{ site.Params.github }}" target="_blank" rel="noopener">GitHub ↗</a>
+  </div>
+  <div class="foot"><span>{{ site.Title }}</span><a href="#top">Back to top ↑</a></div>
+</section>

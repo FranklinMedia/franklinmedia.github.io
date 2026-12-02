@@ -16,3 +16,8 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# hugo build output and caches
+/public/
+/resources/
+.hugo_build.lock

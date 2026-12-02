@@ -1,0 +1,45 @@
+{{ $section := site.GetPage "/sections/skills" }}
+{{ $groupDefs := (site.GetPage "/skills").Params.groups }}
+{{ $all := where site.RegularPages "Section" "skills" }}
+{{ $total := len $all }}
+<section class="sk-sec pad" id="skills">
+  <div class="sk-head">
+    <div>
+      <div class="kick rv" style="margin-bottom:20px"><i></i><b>02</b> {{ $section.Params.kicker }}</div>
+      <h2 class="disp rv">{{ $section.Params.heading | safeHTML }}</h2>
+    </div>
+    <div class="prog rv" style="font-family:var(--d);font-weight:800;font-size:28px;color:var(--smoke)"><b id="sk-n">{{ $total }}</b> <span style="opacity:.6">/ {{ $total }} shown</span></div>
+  </div>
+  <div class="sk-tools">
+    <div class="filters" id="filters" role="group" aria-label="Filter skills by category">
+      <button type="button" class="fbtn" data-cat="all" aria-pressed="true" aria-label="All, {{ $total }} skills">All <b>{{ $total }}</b></button>
+      {{ range $groupDefs }}
+      {{ $count := len (where $all "Params.group" .id) }}
+      <button type="button" class="fbtn" data-cat="{{ .id }}" aria-pressed="false" aria-label="{{ .label }}, {{ $count }} skills">{{ .label }} <b>{{ $count }}</b></button>
+      {{ end }}
+    </div>
+    <div class="fsearch">
+      <label class="sr-only" for="search">Search skills</label>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="search" type="search" placeholder="Search skills" autocomplete="off">
+    </div>
+  </div>
+  <div id="skill-groups">
+    {{ range $groupDefs }}
+    {{ $groupSkills := where $all "Params.group" .id }}
+    <div class="sk-group" data-group="{{ .id }}">
+      <div class="sk-group-h"><h3>{{ .label }}</h3><span class="rule"></span><span class="cnt">{{ len $groupSkills }}</span></div>
+      <div class="sk-cards">
+        {{ range $groupSkills }}
+        <article class="sk-card" data-name="{{ .Title }}" data-tag="{{ .Params.tag }}" data-search="{{ printf "%s %s %s" .Title .Params.blurb .Params.tag | lower }}">
+          <span class="tag">{{ .Params.tag }}</span>
+          <h4>{{ .Title }}</h4>
+          <p>{{ .Params.blurb }}</p>
+        </article>
+        {{ end }}
+      </div>
+    </div>
+    {{ end }}
+  </div>
+  <p id="empty-state" class="sk-empty" hidden>No skills match that search.</p>
+</section>

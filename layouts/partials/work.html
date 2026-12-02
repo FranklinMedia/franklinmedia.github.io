@@ -1,0 +1,26 @@
+{{ $section := site.GetPage "/sections/work" }}
+{{ $engagements := where site.RegularPages "Section" "engagements" }}
+{{ $count := len $engagements }}
+<section class="work" id="work">
+  <div class="work-head pad">
+    <div>
+      <div class="kick rv" style="margin-bottom:20px"><i></i><b>03</b> {{ $section.Params.kicker }}</div>
+      <h2 class="disp rv">{{ $section.Params.heading | safeHTML }}</h2>
+    </div>
+    <div class="prog rv"><b id="pi">01</b> / <span id="pt-n">{{ printf "%02d" $count }}</span></div>
+  </div>
+  <div class="pin" id="pin"><div class="track" id="track">
+    {{ range $i, $e := $engagements }}
+    <article class="card">
+      <div class="top"><span>{{ $e.Params.type }}</span><span>{{ printf "%02d" (add $i 1) }} / {{ printf "%02d" $count }}</span></div>
+      <span class="idx">{{ printf "%02d" (add $i 1) }}</span>
+      <div>
+        <h3>{{ $e.Title }}</h3>
+        <p class="ttl">{{ $e.Params.period }}</p>
+        <p class="ds">{{ $e.Params.description }}</p>
+        <div class="rs">{{ range $e.Params.tags }}<span>{{ . }}</span>{{ end }}</div>
+      </div>
+    </article>
+    {{ end }}
+  </div></div>
+</section>

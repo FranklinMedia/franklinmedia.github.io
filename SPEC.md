@@ -141,6 +141,12 @@ service, no analytics. The libraries are used only for scroll-linked motion. The
 is guarded by `if (window.gsap && window.ScrollTrigger && !REDUCE)` with an `else` branch
 that restores every hidden element. No feature is exclusive to the animated path.
 
+**Script loading.** All four scripts in `layouts/partials/scripts.html` carry `defer`.
+`defer` preserves document order for execution, so GSAP, ScrollTrigger and Lenis still run
+before `app.js` and the `window.gsap` guard still holds. It is what keeps the three vendor
+scripts off the parser's critical path. The boot script in `head.html` is the exception
+and stays inline and classic, for the reason given above.
+
 ## 6. Design system
 
 ### 6.1 Colour
@@ -540,6 +546,7 @@ breakpoint change rather than left active.
 ## 12. Performance
 
 - One HTML document. The only render-blocking asset is the self-hosted font stylesheet.
+- Every script is `defer`, so none of them block parsing.
 - The matrix samples the canvas once per resize, not per frame.
 - The animation loop stops when the canvas is off-screen.
 - `devicePixelRatio` is capped at 2.
@@ -759,6 +766,7 @@ specification, across viewports 1280x620, 1366x640, 1366x768, 1440x900, 1920x108
 | Reduced motion | `reduce` class applied, all 31 statement words lit, no Lenis instance, all `.rv` visible, custom cursor at `opacity: 0` |
 | Mobile | Menu toggle opens the overlay, focus lands on the first menu link, Tab advances to the second, Escape closes it and returns focus to the toggle; work cards stack vertically with descriptions always visible |
 | Card hover | Cursor expands to 88px reading "Read"; card description expands to 220px at full opacity |
+| Deferred script loading | All four scripts carry `defer`. Rendered DOM diffed against the pre-change build in headless Chromium: identical apart from the CSS fingerprint hash and the three added `defer` attributes. Every inline style GSAP wrote is byte-identical. `html` class `js lenis`, `no-pin` absent, `#say` split into 33 word spans, `#sk-n` reads `24`, 0 console errors |
 
 The engagement track's reachability was checked across four paths, since the pinned
 layout is the one feature that depends entirely on GSAP:

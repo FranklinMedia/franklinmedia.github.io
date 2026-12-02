@@ -1,7 +1,7 @@
 # developer-skills-site
 
 Personal portfolio site for Daniel Franklin, built with Hugo. Dark reference aesthetic,
-dot-matrix hero name, GSAP + Lenis scroll work, degrades to a full static render without
+dot-matrix hero wordmark, GSAP + Lenis scroll work, degrades to a full static render without
 them. Every dependency ships with the site: no CDN, no font service, no third-party
 origin is contacted at runtime.
 

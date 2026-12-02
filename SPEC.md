@@ -197,8 +197,8 @@ drip indicator and the matrix simulation.
 
 Full viewport (`height: 100svh`, `min-height: 640px`).
 
-- **Canvas** `#dots` — the dot-matrix rendering of `DANIEL / FRANKLIN`. `aria-hidden="true"`;
-  the real heading is an `sr-only` `<h1>`.
+- **Canvas** `#dots` — the dot-matrix rendering of the `FRANKLIN MEDIA` wordmark.
+  `aria-hidden="true"`; the real heading is an `sr-only` `<h1>`.
 - **Meta row** at the bottom: lead headline (`An AI engineer who builds what he ships`,
   with "builds" in acid), one paragraph on AI work, one paragraph on location and
   experience, and a scroll indicator with a looping acid drip.
@@ -304,13 +304,30 @@ name, blurb and tag, so the filter compares one string instead of three.
 
 The matrix is built once per width change and animated continuously while visible.
 
-**Construction.** Text is rendered to an offscreen canvas in Big Shoulders Display 900 and
-sampled on a grid to produce dot positions. Desktop: 8px grid, 2.2px radius. Mobile
-(under 760px): 5px grid, 1.5px radius. Desktop type starts at `44%` of canvas height and
-is scaled down to fit `62%` of canvas width; mobile starts at `40%` of width and fits to
-`width - 40`, with the block starting at `34%` of canvas height instead of `10%`.
+**Construction.** The brand logo is the source, not type. `logo.svg` is fetched, its
+`aria-label="TM"` path is removed, and the result is rasterised into an offscreen canvas
+and sampled on a grid to produce dot positions, so the dots follow the logo's own
+letterforms. Desktop: 8px grid, 2.2px radius. Mobile (under 760px): 5px grid, 1.5px
+radius. The logo is a wide lockup, so it takes the width and gives back the height:
+desktop spans `width - 96` from `48px` and starts at `10%` of canvas height; mobile spans
+`width - 40` from `20px` and starts at `30%` of canvas height.
 
-**Animation.** Each dot has a delay derived from its x position, so the name assembles
+**The word gap is halved.** The artwork's own lockup leaves a wide band between the
+`FRANKLIN` row and the `MEDIA` row, wider than the stacked name it replaced. Both words
+are one path in the SVG, so the split is measured on the raster rather than in the
+artwork: the largest empty band with ink above and below it is the word gap, and the
+lower word is blitted up over half of it. Measured at 1958px wide: 82px of gap before,
+44px after.
+
+**Why the ™ is dropped.** The ™ is a path of its own in the SVG, and an 8px dot grid
+cannot resolve a mark that small — it samples as scattered specks beside the `A` of
+`MEDIA`. The path is removed before rasterising, so the matrix carries the wordmark
+alone. The nav header still uses the untouched `logo.svg` file, so the ™ is intact there.
+
+**Fallback.** The name `DANIEL / FRANKLIN` set in Big Shoulders Display 900 is used when
+the logo cannot be fetched or decoded, so the matrix is never empty.
+
+**Animation.** Each dot has a delay derived from its x position, so the wordmark assembles
 left to right. Dots ease toward their home position with damping `0.82`. A pointer within
 130px (60px mobile) pushes dots away radially. A dot more than 6px from home renders acid;
 otherwise bone.
@@ -344,14 +361,19 @@ where `logoBottom` is the logo image's viewport-relative bottom edge, measured a
 time. The 8px is a safety margin, and the `min(40, …)` keeps the original 40px ceiling so
 tall viewports, where the matrix sits well below the header, keep the blend for longer.
 
-Verified behaviour:
+Verified behaviour, measured on the built page with the canvas at the viewport height:
 
 | Viewport | Matrix ink top | Blend released at |
 |---|---|---|
-| 1366 × 640 | 70px | scrollY 20 |
+| 1366 × 640 | 62px | scrollY 20 |
 | 1366 × 768 | 78px | scrollY 40 |
 | 1440 × 900 | 94px | scrollY 40 |
-| 1920 × 1080 | 118px | scrollY 60 |
+| 1920 × 1080 | 110px | scrollY 60 |
+
+The text name sat 8px lower than the logo at three of those four viewports, so the blend
+is now released slightly earlier. That is the safe direction: the constraint is that the
+nav must drop the blend before the matrix reaches the header, and the threshold is
+derived from the ink position, so it holds at any ink top.
 
 **This logic must live outside the GSAP branch.** When the library scripts fail to load
 the matrix still renders, so the blend still has to be released. The nav state is therefore a
@@ -764,7 +786,9 @@ specification, across viewports 1280x620, 1366x640, 1366x768, 1440x900, 1920x108
 | No-CDN render | 24 cards, 6 work cards, 3 steps, 4 stats, logo loaded, all `.rv` visible, nav solid on scroll, all 6 work cards laid out and reachable with descriptions visible, 0 console errors |
 | Vendored dependencies | 11 requests, all to the site’s own origin; 0 external requests; 0 console errors; 0 failed requests; `window.gsap`, `window.ScrollTrigger` and `window.Lenis` all present; `html` class `js lenis`; 24 cards, 6 work cards, 3 steps, 4 stats; both font families loaded; card, work-card, step and stat counts, `hiddenRv` count and `htmlClass` identical to the pre-vendoring build |
 | Scripting-off render | 24 skill cards, 6 work cards and 6 filter buttons in the document and visible; work track stacked, 0 cards outside the viewport; no `<noscript>` duplicate |
-| Logo integrity | The wordmark renders clean white with no inverted dots at scrollY 40; the nav blend is `normal`. About 160 matrix dots do overlap the logo's glyph area at that scroll position — they sit behind the solid logo rather than inverting it, which is the point of releasing the blend early |
+| Logo integrity | The wordmark renders clean white with no inverted dots at scrollY 40; the nav blend is `normal`. The dot matrix now renders the same wordmark, and at 1440x900 no matrix dots overlap the logo's glyph area at scrollY 40; at 1366x640 and 1366x768 a few dozen dots sit behind the solid logo rather than inverting it, which is the point of releasing the blend early |
+| Dot-matrix wordmark | The matrix renders the `FRANKLIN MEDIA` wordmark sampled from `logo.svg` with the ™ path removed. 3596 dots at 1440x900 (3230 at 1366x768, 3271 at 1366x640, 6888 at 1920x1080); ink top 62px, 78px, 94px and 110px respectively. The logo's own letterforms are legible, and no ™ specks remain |
+| Word gap halved | The gap between the `FRANKLIN` row and the `MEDIA` row is 82px before the shift and 44px after, measured on the rendered page at 1958px wide. Both words stay fully legible and neither row overlaps the other |
 | Blend release | `difference` at scroll 0, `normal` once scrolled, across all four desktop viewports |
 | Filter | `kafka` → 1 card, counter `01`; cleared → 24 cards, counter `24`; category `ai` → 6 cards, counter `06`; no match → 0 cards with the empty state shown |
 | Parity against the pre-Hugo site | Every measured value identical across five paths (libraries loaded, libraries blocked, reduced motion, mobile, and the filter and search states): card counts, group counts, filter button count and `aria-pressed`, visible card counts, the `sk-n` counter, the track direction, cards outside the viewport, `htmlClass`, ScrollTrigger registrations, menu focus behaviour and console errors. The only differences are the intended ones: the cards exist with scripting off, the `<noscript>` list is gone, and filtered-out cards are hidden rather than removed from the DOM |

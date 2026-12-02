@@ -94,20 +94,81 @@
   window.addEventListener('matrix:built', navState);
   navState();
 
-  /* ---------- signature: dot-matrix name, cursor reactive ---------- */
+  /* ---------- signature: dot-matrix wordmark, cursor reactive ---------- */
   (function(){
     const cv = $('dots'), ctx = cv.getContext('2d');
     let W, H, dpr, pts = [], mx = -9999, my = -9999, t0 = performance.now(), lastW = 0, raf = 0, visible = true;
     const FONT = '"Big Shoulders Display", Impact, sans-serif';
 
-    function build(settled){
-      dpr = Math.min(devicePixelRatio || 1, 2);
-      W = cv.clientWidth; H = cv.clientHeight;
-      cv.width = W*dpr; cv.height = H*dpr;
-      ctx.setTransform(dpr,0,0,dpr,0,0);
-      const mob = W < 760, gap = mob ? 5 : 8;
-      const o = document.createElement('canvas'); o.width = W; o.height = H;
-      const c = o.getContext('2d');
+    // The wordmark is the brand logo, not type. The SVG is fetched, its ™ path
+    // dropped (an 8px dot grid cannot resolve a mark that small, it renders as
+    // scattered specks), and the rest is rasterised into the offscreen canvas
+    // that is sampled for dot positions. Same-origin, so the canvas stays
+    // readable. If the fetch fails, the name is set as type instead.
+    const logoSrc = cv.dataset.logo;
+    let logoImg = null;
+    const logoReady = logoSrc
+      ? fetch(logoSrc).then(r => r.text()).then(txt => {
+          const doc = new DOMParser().parseFromString(txt, 'image/svg+xml');
+          const tm = doc.querySelector('path[aria-label="TM"]');
+          if (tm) tm.remove();
+          return new Promise((res, rej) => {
+            const url = URL.createObjectURL(new Blob([doc.documentElement.outerHTML], {type:'image/svg+xml'}));
+            const img = new Image();
+            img.onload = () => { URL.revokeObjectURL(url); logoImg = img; res(); };
+            img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('logo decode failed')); };
+            img.src = url;
+          });
+        }).catch(() => {})
+      : Promise.resolve();
+
+    function paintWordmark(c, W, H, mob){
+      if (logoImg && logoImg.complete && logoImg.naturalWidth){
+        const ar = logoImg.naturalWidth / logoImg.naturalHeight;
+        // Sized to the same footprint the two-line name used to occupy: the
+        // logo is a wide lockup, so it takes the width and gives back the height.
+        const lw = mob ? W - 40 : W - 96;
+        const lx = mob ? 20 : 48;
+        const ly = mob ? H * 0.30 : H * 0.10;
+        const lh = lw / ar;
+
+        // The artwork's own lockup leaves a wide band between the FRANKLIN row
+        // and the MEDIA row. The matrix reads that band as too loose, so the
+        // lower word is blitted up over half of it. The two words are one path
+        // in the SVG, so the split is measured on the raster rather than in the
+        // artwork.
+        const s = document.createElement('canvas');
+        s.width = lw; s.height = lh;
+        const sc = s.getContext('2d');
+        sc.drawImage(logoImg, 0, 0, lw, lh);
+        const sd = sc.getImageData(0, 0, lw, lh).data;
+        const rowInk = y => {
+          for (let x = 0; x < lw; x++) if (sd[(y*lw+x)*4+3] > 128) return true;
+          return false;
+        };
+        // Largest empty band that has ink above and below it: the word gap.
+        let gapStart = -1, gapEnd = -1, widest = 0, runStart = -1;
+        for (let y = 0; y < lh; y++){
+          if (!rowInk(y)){
+            if (runStart < 0) runStart = y;
+          } else if (runStart >= 0){
+            if (runStart > 0 && y - runStart > widest){
+              widest = y - runStart; gapStart = runStart; gapEnd = y - 1;
+            }
+            runStart = -1;
+          }
+        }
+        if (widest > 0){
+          const shift = Math.floor(widest / 2);
+          c.drawImage(s, 0, 0, lw, gapStart, lx, ly, lw, gapStart);
+          c.drawImage(s, 0, gapEnd + 1, lw, lh - gapEnd - 1,
+                      lx, ly + gapEnd + 1 - shift, lw, lh - gapEnd - 1);
+        } else {
+          c.drawImage(s, lx, ly);
+        }
+        return true;
+      }
+      // Fallback: the name set as type, as before the logo moved into the matrix.
       c.fillStyle = '#fff'; c.textBaseline = 'alphabetic';
       const lines = ['DANIEL','FRANKLIN'];
       let fs = mob ? W*0.40 : H*0.44;
@@ -117,6 +178,18 @@
       c.font = '900 '+fs+'px '+FONT;
       const lh = fs*0.86, top = mob ? H*0.34 : H*0.10;
       lines.forEach((l,i) => c.fillText(l, mob ? 20 : 48, top + lh*i + fs*0.82));
+      return false;
+    }
+
+    function build(settled){
+      dpr = Math.min(devicePixelRatio || 1, 2);
+      W = cv.clientWidth; H = cv.clientHeight;
+      cv.width = W*dpr; cv.height = H*dpr;
+      ctx.setTransform(dpr,0,0,dpr,0,0);
+      const mob = W < 760, gap = mob ? 5 : 8;
+      const o = document.createElement('canvas'); o.width = W; o.height = H;
+      const c = o.getContext('2d');
+      paintWordmark(c, W, H, mob);
       const d = c.getImageData(0,0,W,H).data;
       pts = [];
       let inkTop = Infinity;
@@ -166,8 +239,10 @@
       visible = es[0].isIntersecting;
       if (visible && !raf && !REDUCE && pts.length) raf = requestAnimationFrame(draw);
     }).observe(cv);
-    if (document.fonts && document.fonts.load) document.fonts.load('900 100px "Big Shoulders Display"').then(go, go);
-    else go();
+    const fontsReady = (document.fonts && document.fonts.load)
+      ? document.fonts.load('900 100px "Big Shoulders Display"')
+      : Promise.resolve();
+    Promise.all([fontsReady, logoReady]).then(go, go);
 
     let rt;
     addEventListener('resize', () => {

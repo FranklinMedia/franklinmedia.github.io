@@ -1,5 +1,9 @@
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+{{- /* Vendored libraries. No CDN: every dependency ships with the site. */ -}}
+{{ $gsap := resources.Get "vendor/js/gsap.min.js" | fingerprint }}
+<script src="{{ $gsap.RelPermalink }}" integrity="{{ $gsap.Data.Integrity }}" crossorigin="anonymous"></script>
+{{ $st := resources.Get "vendor/js/ScrollTrigger.min.js" | fingerprint }}
+<script src="{{ $st.RelPermalink }}" integrity="{{ $st.Data.Integrity }}" crossorigin="anonymous"></script>
+{{ $lenis := resources.Get "vendor/js/lenis.min.js" | fingerprint }}
+<script src="{{ $lenis.RelPermalink }}" integrity="{{ $lenis.Data.Integrity }}" crossorigin="anonymous"></script>
 {{ $js := resources.Get "js/app.js" | minify | fingerprint }}
 <script defer src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}" crossorigin="anonymous"></script>

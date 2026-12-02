@@ -43,8 +43,8 @@ for the content, not for routing.
 |---|---|---|
 | C1 | One Hugo build produces the site; CSS and JS are separate fingerprinted assets | The content lives in `content/` and the markup in `layouts/`, so a template and a copy edit are different jobs |
 | C2 | No framework runtime | React/Vue would add a hydration cost for a page with no shared state; Hugo renders static HTML and ships no runtime |
-| C3 | Third-party JS is optional, never required | Site must be fully readable and navigable with all CDNs blocked |
-| C4 | Fonts are the only render-blocking third-party asset | Prevents flash of unstyled fallback |
+| C3 | Third-party JS is vendored into the repository and optional, never required | Site must be fully readable and navigable when the library scripts fail to load, and no third-party CDN is contacted at runtime |
+| C4 | Fonts are self-hosted and are the only render-blocking asset | Prevents flash of unstyled fallback and removes the last third-party request |
 | C5 | Single page, hash-anchored navigation | No routing needed for six sections |
 | C6 | Deployed by GitHub Actions from this repository | The live domain is served from `FranklinMedia/franklinmedia.github.io`, which now holds the Hugo source |
 | C7 | Works with `prefers-reduced-motion: reduce` | Motion is decorative; nothing is communicated by it |
@@ -98,6 +98,7 @@ content/ + layouts/  (Hugo build)
 └── layouts/
     ├── index.html           the page
     ├── partials/head.html   meta, Open Graph, fonts, stylesheet, boot script
+    ├── partials/fonts.html  self-hosted @font-face rules and font preloads
     ├── partials/nav.html    fixed header
     ├── partials/mnav.html   mobile menu overlay (dialog)
     ├── partials/hero.html   canvas dot-matrix + meta row
@@ -106,10 +107,10 @@ content/ + layouts/  (Hugo build)
     ├── partials/work.html   pinned horizontal engagement track
     ├── partials/process.html three method steps + manifesto
     ├── partials/contact.html headline, contact block, footer
-    └── partials/scripts.html CDN scripts + the fingerprinted app script
+    └── partials/scripts.html vendored library scripts + the fingerprinted app script
 
 public/index.html
-├── <head>          meta, Open Graph, Twitter card, fonts, external stylesheet
+├── <head>          meta, Open Graph, Twitter card, fonts, stylesheet
 ├── <body>
 │   ├── .skip        skip link
 │   ├── header.nav   fixed header: logo + 4 anchors + mobile toggle
@@ -122,8 +123,8 @@ public/index.html
 │   │   ├── #process     three method steps + manifesto
 │   │   └── #contact     headline, contact block, footer
 │   ├── .cur        custom cursor
-│   └── <script>    external, deferred: filters, menu, matrix, scroll effects, cursor
-└── CDN (optional)  GSAP 3.12.5 + ScrollTrigger, Lenis 1.1.13
+│   └── <script>    deferred: filters, menu, matrix, scroll effects, cursor
+└── vendor (optional)  GSAP 3.12.5 + ScrollTrigger, Lenis 1.1.13, served from the site root
 ```
 
 All page content lives in `content/`, not in the templates, so content edits touch one
@@ -134,10 +135,11 @@ place and never a layout. The templates hold only section scaffolding.
 animation is gated on the `js` class, so a deferred swap would paint the content visible,
 then hide it, then reveal it.
 
-**Dependency policy.** GSAP and Lenis load from CDN and are used only for scroll-linked
-motion. The code path is guarded by `if (window.gsap && window.ScrollTrigger && !REDUCE)`
-with an `else` branch that restores every hidden element. No feature is exclusive to the
-animated path.
+**Dependency policy.** GSAP and Lenis are vendored into `assets/vendor/js/` and served
+from the site root. The site contacts no third-party origin at runtime: no CDN, no font
+service, no analytics. The libraries are used only for scroll-linked motion. The code path
+is guarded by `if (window.gsap && window.ScrollTrigger && !REDUCE)` with an `else` branch
+that restores every hidden element. No feature is exclusive to the animated path.
 
 ## 6. Design system
 
@@ -158,7 +160,8 @@ dots while unsettled, the custom cursor.
 
 ### 6.2 Typography
 
-Two families, both from Google Fonts, both preconnected.
+Two families, both self-hosted from `assets/vendor/fonts/` as subsetted woff2 (latin and
+latin-ext), preloaded and served with `font-display: swap`. No font service is contacted.
 
 | Role | Family | Usage |
 |---|---|---|
@@ -344,8 +347,8 @@ Verified behaviour:
 | 1440 × 900 | 94px | scrollY 40 |
 | 1920 × 1080 | 118px | scrollY 60 |
 
-**This logic must live outside the GSAP branch.** When the CDN is unreachable the matrix
-still renders, so the blend still has to be released. The nav state is therefore a
+**This logic must live outside the GSAP branch.** When the library scripts fail to load
+the matrix still renders, so the blend still has to be released. The nav state is therefore a
 top-level scroll listener that runs regardless of whether GSAP loaded.
 
 ### 9.3 Anchor navigation
@@ -428,8 +431,8 @@ Verified reachability of all six cards:
 
 | Path | Track direction | Cards outside the viewport | Counter |
 |---|---|---|---|
-| Desktop, CDNs available | row, pinned | 4 by design, all reachable by scrubbing to `06` | shown |
-| Desktop, no CDN | column | 0 | hidden |
+| Desktop, library scripts loaded | row, pinned | 4 by design, all reachable by scrubbing to `06` | shown |
+| Desktop, library scripts blocked | column | 0 | hidden |
 | Desktop, reduced motion | column | 0 | hidden |
 | Desktop, scripting off | column | 0 | hidden |
 | Mobile | column | 0 | hidden |
@@ -536,7 +539,7 @@ breakpoint change rather than left active.
 
 ## 12. Performance
 
-- One HTML document. The only render-blocking asset is the Google Fonts stylesheet.
+- One HTML document. The only render-blocking asset is the self-hosted font stylesheet.
 - The matrix samples the canvas once per resize, not per frame.
 - The animation loop stops when the canvas is off-screen.
 - `devicePixelRatio` is capped at 2.
@@ -583,7 +586,9 @@ python3 -m http.server 8099 --directory public
 
 Checks that must pass before any change is considered done:
 
-1. **No-CDN render.** Block `cdnjs.cloudflare.com` and `cdn.jsdelivr.net`. All 24 skill
+1. **Library-blocked render.** Block the local library scripts (`/vendor/js/*.js`), which
+   is the equivalent of the old no-CDN path: the libraries now ship with the site, so the
+   fallback is reached by failing those three requests. All 24 skill
    cards, 6 work cards, 3 process steps and 4 stats render, the logo loads, the nav takes
    its solid backing on scroll, and there are no console errors. All 6 work cards must be
    **reachable**, not merely present in the DOM: laid out in the stacked track, with
@@ -668,17 +673,24 @@ from the DOM.
   grid was assembled by the inline script. The cards are now rendered at build time, so
   with scripting off the page shows all 24 skills, all 6 engagements and the filter bar,
   and the engagement track stacks instead of clipping four of its cards.
+- **The site no longer depends on a third-party origin.** GSAP, ScrollTrigger and Lenis
+  are vendored into `assets/vendor/js/`, and Big Shoulders Display and Familjen Grotesk
+  are self-hosted as subsetted woff2 in `assets/vendor/fonts/`. A blocked font request
+  used to fall back to Arial Narrow / Impact for the display face, which changed the hero
+  matrix layout because the matrix measures the fallback font's text. That failure mode
+  is gone: the served fonts are the site’s own files.
 
 ### Deployment gaps
 
 - **The social card depends on an absolute URL** and is a 404 on any host other than
   `franklinmedia.io` unless `og.png` is served from that domain's root.
-- **Google Fonts is the only external dependency that affects rendering.** A blocked
-  Fonts request falls back to Arial Narrow / Impact for the display face, which changes
-  the hero matrix layout because the matrix measures the fallback font's text.
 
 ## 17. Change constraints
 
+- **Never reintroduce a third-party origin.** Libraries and fonts are vendored in the
+  repository and served from the site root. A CDN link, a font service link or an
+  analytics beacon all break the guarantee that the site renders identically offline
+  and behind a strict CSP.
 - **Never place the hero matrix behind a blended header.** If the header's blend mode
   changes, the nav switch point must be re-derived from the matrix ink position.
 - **Never let a GSAP-only feature be the only path to content.** Every `.rv` element needs
@@ -737,11 +749,12 @@ specification, across viewports 1280x620, 1366x640, 1366x768, 1440x900, 1920x108
 | Check | Result |
 |---|---|
 | No-CDN render | 24 cards, 6 work cards, 3 steps, 4 stats, logo loaded, all `.rv` visible, nav solid on scroll, all 6 work cards laid out and reachable with descriptions visible, 0 console errors |
+| Vendored dependencies | 11 requests, all to the site’s own origin; 0 external requests; 0 console errors; 0 failed requests; `window.gsap`, `window.ScrollTrigger` and `window.Lenis` all present; `html` class `js lenis`; 24 cards, 6 work cards, 3 steps, 4 stats; both font families loaded; card, work-card, step and stat counts, `hiddenRv` count and `htmlClass` identical to the pre-vendoring build |
 | Scripting-off render | 24 skill cards, 6 work cards and 6 filter buttons in the document and visible; work track stacked, 0 cards outside the viewport; no `<noscript>` duplicate |
 | Logo integrity | The wordmark renders clean white with no inverted dots at scrollY 40; the nav blend is `normal`. About 160 matrix dots do overlap the logo's glyph area at that scroll position — they sit behind the solid logo rather than inverting it, which is the point of releasing the blend early |
 | Blend release | `difference` at scroll 0, `normal` once scrolled, across all four desktop viewports |
 | Filter | `kafka` → 1 card, counter `01`; cleared → 24 cards, counter `24`; category `ai` → 6 cards, counter `06`; no match → 0 cards with the empty state shown |
-| Parity against the pre-Hugo site | Every measured value identical across five paths (CDN, no-CDN, reduced motion, mobile, and the filter and search states): card counts, group counts, filter button count and `aria-pressed`, visible card counts, the `sk-n` counter, the track direction, cards outside the viewport, `htmlClass`, ScrollTrigger registrations, menu focus behaviour and console errors. The only differences are the intended ones: the cards exist with scripting off, the `<noscript>` list is gone, and filtered-out cards are hidden rather than removed from the DOM |
+| Parity against the pre-Hugo site | Every measured value identical across five paths (libraries loaded, libraries blocked, reduced motion, mobile, and the filter and search states): card counts, group counts, filter button count and `aria-pressed`, visible card counts, the `sk-n` counter, the track direction, cards outside the viewport, `htmlClass`, ScrollTrigger registrations, menu focus behaviour and console errors. The only differences are the intended ones: the cards exist with scripting off, the `<noscript>` list is gone, and filtered-out cards are hidden rather than removed from the DOM |
 | Anchor offsets | All four desktop nav links land the section top at 80px, clearing the 66px header; hash updated |
 | Reduced motion | `reduce` class applied, all 31 statement words lit, no Lenis instance, all `.rv` visible, custom cursor at `opacity: 0` |
 | Mobile | Menu toggle opens the overlay, focus lands on the first menu link, Tab advances to the second, Escape closes it and returns focus to the toggle; work cards stack vertically with descriptions always visible |
@@ -752,8 +765,8 @@ layout is the one feature that depends entirely on GSAP:
 
 | Path | Track | Cards outside the viewport | Descriptions | Counter |
 |---|---|---|---|---|
-| Desktop, CDNs available | row, pinned | 4 by design; scrubbing to the end brings card 06 fully into view and the counter reads `06` | collapsed until hover | shown |
-| Desktop, no CDN | column | 0 | visible | hidden |
+| Desktop, library scripts loaded | row, pinned | 4 by design; scrubbing to the end brings card 06 fully into view and the counter reads `06` | collapsed until hover | shown |
+| Desktop, library scripts blocked | column | 0 | visible | hidden |
 | Desktop, reduced motion | column | 0 | visible | hidden |
 | Desktop, scripting off | column | 0 | visible | hidden |
 | Mobile | column | 0 | visible | hidden |
@@ -764,13 +777,13 @@ it were set from a width check at load time:
 | Case | Result |
 |---|---|
 | GSAP path resized 390px → 1440px | The track returns to a row, the counter returns, and the scrub engages again. No `no-pin` class is ever set on this path |
-| No-CDN path resized 390px → 1440px → 500px | The class persists, the track stays stacked, and all 6 cards stay reachable |
+| Library-blocked path resized 390px → 1440px → 500px | The class persists, the track stays stacked, and all 6 cards stay reachable |
 
 The menu focus behaviour was verified on a **cold page load** in a fresh tab, not a warm
 one, since the original defect only reproduced on a cold load. All four behaviours were
-checked both with the CDNs available and with GSAP and Lenis stripped:
+checked both with the libraries loaded and with GSAP and Lenis stripped:
 
-| Behaviour | With CDN | Without CDN |
+| Behaviour | Libraries loaded | Libraries blocked |
 |---|---|---|
 | Open moves focus to the first menu link | pass | pass |
 | Tab advances to the second menu link | pass | pass |
@@ -788,7 +801,7 @@ through future changes — re-measure them if the track or the overlay is touche
 | Control border contrast | The `--dim` ring is 1.76:1 on `--bg` (filter buttons, transparent background) and 1.63:1 on `--panel` (search input), both below the 3:1 that WCAG 1.4.11 requires. The hover and focus rings use `--acid` at 17.2:1 and pass |
 
 One measurement in the table above looks inconsistent across paths and is not. `allRvVisible`
-reads false on the two GSAP paths and true on the no-CDN and reduced-motion paths: with
+reads false on the two GSAP paths and true on the library-blocked and reduced-motion paths: with
 GSAP, `.rv` elements are revealed by `ScrollTrigger.batch` as they scroll into view, so
 elements below the fold are legitimately still hidden at scroll 0. The fallback paths
 force every `.rv` element visible immediately, because there is no batch reveal to run.

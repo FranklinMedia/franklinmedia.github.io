@@ -25,9 +25,7 @@
 <link rel="icon" href="{{ "favicon-32.png" | relURL }}" sizes="32x32" type="image/png">
 <link rel="icon" href="{{ "favicon-16.png" | relURL }}" sizes="16x16" type="image/png">
 <link rel="icon" href="{{ "favicon.ico" | relURL }}" sizes="any">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@400..900&family=Familjen+Grotesk:wght@400..600&display=swap" rel="stylesheet">
+{{ partial "fonts.html" . }}
 {{ $css := resources.Get "css/style.css" | minify | fingerprint }}
 <link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}" crossorigin="anonymous">
 <script>document.documentElement.classList.remove('no-js');document.documentElement.classList.add(matchMedia('(prefers-reduced-motion: reduce)').matches?'reduce':'js')</script>

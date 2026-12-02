@@ -1,7 +1,7 @@
 # developer-skills-site
 
 Personal portfolio site for Daniel Franklin, built with Hugo. Dark reference aesthetic,
-dot-matrix hero name, GSAP + Lenis scroll work, degrades to a full static render without
+dot-matrix hero wordmark, GSAP + Lenis scroll work, degrades to a full static render without
 them. Every dependency ships with the site: no CDN, no font service, no third-party
 origin is contacted at runtime.
 
@@ -17,11 +17,12 @@ origin is contacted at runtime.
 - `SPEC.md` — the site specification: design system, behaviour, accessibility, deployment,
   verification record and known limitations
 
-`SPEC.md` is not deployed. It documents the site as built and records two measured
+`SPEC.md` is not deployed. It documents the site as built and records three measured
 accessibility gaps that were deliberately deferred rather than missed: the filter button
-and search input borders fall below WCAG 1.4.11's 3:1 non-text minimum, and the menu
-overlay declares `aria-modal="true"` without a focus trap. Both are written up with their
-measurements in `SPEC.md` section 16.
+and search input borders fall below WCAG 1.4.11's 3:1 non-text minimum, the count numeral
+on the pressed filter button falls below WCAG 1.4.3's 4.5:1 text minimum, and the menu
+overlay declares `aria-modal="true"` without a focus trap. All three are written up with
+their measurements in `SPEC.md` section 16.
 
 ## Local preview
 

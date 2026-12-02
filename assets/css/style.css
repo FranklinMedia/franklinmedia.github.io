@@ -79,7 +79,7 @@ html.mn-open,html.mn-open body{overflow:hidden}
 .pr-text{display:grid;grid-template-columns:1fr 1fr;gap:24px;color:var(--smoke);font-size:16px;max-width:1080px}
 .pr-text p:first-child{color:var(--bone)}
 .skills{margin-top:32px;display:flex;flex-wrap:wrap;gap:8px}
-.skills span{font-size:14px;padding:8px 14px;border-radius:999px;background:var(--panel);color:var(--bone)}
+.skills span{font-size:14px;padding:8px 14px;border-radius:0;background:var(--panel);color:var(--bone)}
 
 /* stats */
 .stats{display:grid;grid-template-columns:1fr 1fr 1.7fr 1fr;gap:24px;padding-top:clamp(40px,5vw,80px)}
@@ -93,14 +93,14 @@ html.mn-open,html.mn-open body{overflow:hidden}
 .sk-head h2{font-size:clamp(48px,7vw,112px)}
 .sk-tools{display:flex;flex-wrap:wrap;gap:12px;align-items:center;width:100%}
 .filters{display:flex;flex-wrap:wrap;gap:8px}
-.fbtn{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:9px;height:34px;padding:0 14px;border-radius:999px;box-shadow:inset 0 0 0 1.5px var(--dim);color:var(--smoke);font:500 13px/1 var(--b);white-space:nowrap;transition:color .3s,box-shadow .3s}
+.fbtn{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:9px;height:34px;padding:0 14px;border-radius:0;box-shadow:inset 0 0 0 1.5px var(--dim);color:var(--smoke);font:500 13px/1 var(--b);white-space:nowrap;transition:color .3s,box-shadow .3s}
 .fbtn:hover{color:var(--bone);box-shadow:inset 0 0 0 1.5px var(--acid)}
 .fbtn b{font-family:var(--d);font-weight:800;font-size:15px;color:var(--dim);transition:color .3s}
 .fbtn:hover b{color:var(--smoke)}
 .fbtn[aria-pressed="true"]{color:var(--bg);background:var(--acid);box-shadow:inset 0 0 0 1.5px var(--acid)}
 .fbtn[aria-pressed="true"] b{color:rgba(9,9,10,.55)}
 .fsearch{position:relative;margin-left:auto}
-.fsearch input{background:var(--panel);border:0;box-shadow:inset 0 0 0 1.5px var(--dim);border-radius:999px;color:var(--bone);font:400 14px/1 var(--b);height:34px;padding:0 14px 0 36px;width:230px;transition:box-shadow .3s}
+.fsearch input{background:var(--panel);border:0;box-shadow:inset 0 0 0 1.5px var(--dim);border-radius:0;color:var(--bone);font:400 14px/1 var(--b);height:34px;padding:0 14px 0 36px;width:230px;transition:box-shadow .3s}
 .fsearch input::placeholder{color:var(--smoke)}
 .fsearch input:focus{outline:none;box-shadow:inset 0 0 0 1.5px var(--acid)}
 .fsearch svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:14px;height:14px;color:var(--smoke);pointer-events:none}
@@ -135,7 +135,7 @@ html.mn-open,html.mn-open body{overflow:hidden}
 .card .ttl{font-size:20px;line-height:1.25;margin-bottom:16px}
 .card .ds{font-size:15px;color:var(--smoke);line-height:1.5;max-height:0;opacity:0;overflow:hidden;transition:max-height .8s var(--ease),opacity .5s,color .5s}
 .card .rs{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
-.card .rs span{font-size:13px;padding:6px 12px;border-radius:999px;background:#1f1f22;transition:background .5s,color .5s}
+.card .rs span{font-size:13px;padding:6px 12px;border-radius:0;background:#1f1f22;transition:background .5s,color .5s}
 @media (hover:hover){
   .card:hover::before{transform:none}
   .card:hover{color:var(--bg)}

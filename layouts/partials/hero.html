@@ -1,6 +1,6 @@
 {{ $hero := site.GetPage "/sections/hero" }}
 <section class="hero">
-  <canvas id="dots" aria-hidden="true"></canvas>
+  <canvas id="dots" data-logo="{{ "logo.svg" | relURL }}" aria-hidden="true"></canvas>
   <h1 class="sr-only">{{ site.Title }}</h1>
   <div class="hero-meta">
     <div class="lead rv">{{ $hero.Params.lead | safeHTML }}</div>

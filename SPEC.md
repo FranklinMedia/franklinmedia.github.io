@@ -141,6 +141,12 @@ service, no analytics. The libraries are used only for scroll-linked motion. The
 is guarded by `if (window.gsap && window.ScrollTrigger && !REDUCE)` with an `else` branch
 that restores every hidden element. No feature is exclusive to the animated path.
 
+**Script loading.** All four scripts in `layouts/partials/scripts.html` carry `defer`.
+`defer` preserves document order for execution, so GSAP, ScrollTrigger and Lenis still run
+before `app.js` and the `window.gsap` guard still holds. It is what keeps the three vendor
+scripts off the parser's critical path. The boot script in `head.html` is the exception
+and stays inline and classic, for the reason given above.
+
 ## 6. Design system
 
 ### 6.1 Colour
@@ -191,8 +197,8 @@ drip indicator and the matrix simulation.
 
 Full viewport (`height: 100svh`, `min-height: 640px`).
 
-- **Canvas** `#dots` — the dot-matrix rendering of `DANIEL / FRANKLIN`. `aria-hidden="true"`;
-  the real heading is an `sr-only` `<h1>`.
+- **Canvas** `#dots` — the dot-matrix rendering of the `FRANKLIN MEDIA` wordmark.
+  `aria-hidden="true"`; the real heading is an `sr-only` `<h1>`.
 - **Meta row** at the bottom: lead headline (`An AI engineer who builds what he ships`,
   with "builds" in acid), one paragraph on AI work, one paragraph on location and
   experience, and a scroll indicator with a looping acid drip.
@@ -206,7 +212,7 @@ of static type.
 - **Statement** — a large lead paragraph whose words illuminate from `--dim` to `--bone`
   as it passes through the viewport; the word beginning "craft" lights in `--acid`.
 - **Prose** — two paragraphs, the first in `--bone`, the second in `--smoke`.
-- **Chip list** — 15 pill-shaped skill tags summarising the stack.
+- **Chip list** — 15 square-cornered skill tags summarising the stack.
 - **Stats** — four count-up figures: 100% contract success rate, 15k+ hours logged, 20+
   years engineering, 17 contracts completed.
 
@@ -233,7 +239,7 @@ Heading `Work that stayed shipped`, with a live `NN / 06` progress counter.
 Six engagement cards on a horizontal track. On desktop the track is pinned for the length
 of its scroll distance and translated horizontally; the counter tracks the visible
 position. Each card carries a type, title, date range, a hidden-until-hover description,
-and technology pills, plus a large stroked ordinal.
+and square-cornered technology tags, plus a large stroked ordinal.
 
 Card data:
 
@@ -277,7 +283,7 @@ The category id and the card tag are different things: the `data` group is label
 "Data & Messaging" but its cards carry the tags `Data` and `Messaging`.
 
 **Engagements** — `content/engagements/<slug>.md`, 6 files. Front matter carries `title`,
-`type`, `period`, `description`, `tags` (the technology pills) and `weight`.
+`type`, `period`, `description`, `tags` (the technology tags) and `weight`.
 
 **Sections** — `content/sections/<name>.md`, 6 files. Front matter carries the structured
 copy for that section — the hero lead, the about statement, chips, stats, the process
@@ -298,13 +304,30 @@ name, blurb and tag, so the filter compares one string instead of three.
 
 The matrix is built once per width change and animated continuously while visible.
 
-**Construction.** Text is rendered to an offscreen canvas in Big Shoulders Display 900 and
-sampled on a grid to produce dot positions. Desktop: 8px grid, 2.2px radius. Mobile
-(under 760px): 5px grid, 1.5px radius. Desktop type starts at `44%` of canvas height and
-is scaled down to fit `62%` of canvas width; mobile starts at `40%` of width and fits to
-`width - 40`, with the block starting at `34%` of canvas height instead of `10%`.
+**Construction.** The brand logo is the source, not type. `logo.svg` is fetched, its
+`aria-label="TM"` path is removed, and the result is rasterised into an offscreen canvas
+and sampled on a grid to produce dot positions, so the dots follow the logo's own
+letterforms. Desktop: 8px grid, 2.2px radius. Mobile (under 760px): 5px grid, 1.5px
+radius. The logo is a wide lockup, so it takes the width and gives back the height:
+desktop spans `width - 96` from `48px` and starts at `10%` of canvas height; mobile spans
+`width - 40` from `20px` and starts at `30%` of canvas height.
 
-**Animation.** Each dot has a delay derived from its x position, so the name assembles
+**The word gap is halved.** The artwork's own lockup leaves a wide band between the
+`FRANKLIN` row and the `MEDIA` row, wider than the stacked name it replaced. Both words
+are one path in the SVG, so the split is measured on the raster rather than in the
+artwork: the largest empty band with ink above and below it is the word gap, and the
+lower word is blitted up over half of it. Measured at 1958px wide: 82px of gap before,
+44px after.
+
+**Why the ™ is dropped.** The ™ is a path of its own in the SVG, and an 8px dot grid
+cannot resolve a mark that small — it samples as scattered specks beside the `A` of
+`MEDIA`. The path is removed before rasterising, so the matrix carries the wordmark
+alone. The nav header still uses the untouched `logo.svg` file, so the ™ is intact there.
+
+**Fallback.** The name `DANIEL / FRANKLIN` set in Big Shoulders Display 900 is used when
+the logo cannot be fetched or decoded, so the matrix is never empty.
+
+**Animation.** Each dot has a delay derived from its x position, so the wordmark assembles
 left to right. Dots ease toward their home position with damping `0.82`. A pointer within
 130px (60px mobile) pushes dots away radially. A dot more than 6px from home renders acid;
 otherwise bone.
@@ -338,14 +361,19 @@ where `logoBottom` is the logo image's viewport-relative bottom edge, measured a
 time. The 8px is a safety margin, and the `min(40, …)` keeps the original 40px ceiling so
 tall viewports, where the matrix sits well below the header, keep the blend for longer.
 
-Verified behaviour:
+Verified behaviour, measured on the built page with the canvas at the viewport height:
 
 | Viewport | Matrix ink top | Blend released at |
 |---|---|---|
-| 1366 × 640 | 70px | scrollY 20 |
+| 1366 × 640 | 62px | scrollY 20 |
 | 1366 × 768 | 78px | scrollY 40 |
 | 1440 × 900 | 94px | scrollY 40 |
-| 1920 × 1080 | 118px | scrollY 60 |
+| 1920 × 1080 | 110px | scrollY 60 |
+
+The text name sat 8px lower than the logo at three of those four viewports, so the blend
+is now released slightly earlier. That is the safe direction: the constraint is that the
+nav must drop the blend before the matrix reaches the header, and the threshold is
+derived from the ink position, so it holds at any ink top.
 
 **This logic must live outside the GSAP branch.** When the library scripts fail to load
 the matrix still renders, so the blend still has to be released. The nav state is therefore a
@@ -540,6 +568,7 @@ breakpoint change rather than left active.
 ## 12. Performance
 
 - One HTML document. The only render-blocking asset is the self-hosted font stylesheet.
+- Every script is `defer`, so none of them block parsing.
 - The matrix samples the canvas once per resize, not per frame.
 - The animation loop stops when the canvas is off-screen.
 - `devicePixelRatio` is capped at 2.
@@ -641,6 +670,12 @@ from the DOM.
   strokes and the scroll indicator track are decorative rather than component boundaries
   and are out of scope for 1.4.11. The fix is to raise the resting border to `--smoke`
   (5.4:1 on `--panel`) or to lighten `--dim`, at the cost of a heavier resting appearance.
+- **The count numeral on the pressed filter button fails WCAG 1.4.3.** The count inside an
+  active filter button is `rgba(9,9,10,.55)` over the `--acid` fill, which composites to
+  `#647822` on `#D4FF3F` — **4.27:1**, against the 4.5:1 that 1.4.3 requires for 15px bold
+  text. Measured by Lighthouse 13.5.0 against the live site on 2026-12-02. The label text
+  beside it is `--bg` on `--acid` and passes; only the numeral fails. The fix is to darken
+  the numeral, at the cost of a less muted count on the active button.
 - **The menu overlay has no focus trap.** It is marked `role="dialog"` with
   `aria-modal="true"`, but nothing constrains Tab to the overlay. Focus enters on the
   first link, walks the five section links and the two footer links, then continues into
@@ -751,7 +786,9 @@ specification, across viewports 1280x620, 1366x640, 1366x768, 1440x900, 1920x108
 | No-CDN render | 24 cards, 6 work cards, 3 steps, 4 stats, logo loaded, all `.rv` visible, nav solid on scroll, all 6 work cards laid out and reachable with descriptions visible, 0 console errors |
 | Vendored dependencies | 11 requests, all to the site’s own origin; 0 external requests; 0 console errors; 0 failed requests; `window.gsap`, `window.ScrollTrigger` and `window.Lenis` all present; `html` class `js lenis`; 24 cards, 6 work cards, 3 steps, 4 stats; both font families loaded; card, work-card, step and stat counts, `hiddenRv` count and `htmlClass` identical to the pre-vendoring build |
 | Scripting-off render | 24 skill cards, 6 work cards and 6 filter buttons in the document and visible; work track stacked, 0 cards outside the viewport; no `<noscript>` duplicate |
-| Logo integrity | The wordmark renders clean white with no inverted dots at scrollY 40; the nav blend is `normal`. About 160 matrix dots do overlap the logo's glyph area at that scroll position — they sit behind the solid logo rather than inverting it, which is the point of releasing the blend early |
+| Logo integrity | The wordmark renders clean white with no inverted dots at scrollY 40; the nav blend is `normal`. The dot matrix now renders the same wordmark, and at 1440x900 no matrix dots overlap the logo's glyph area at scrollY 40; at 1366x640 and 1366x768 a few dozen dots sit behind the solid logo rather than inverting it, which is the point of releasing the blend early |
+| Dot-matrix wordmark | The matrix renders the `FRANKLIN MEDIA` wordmark sampled from `logo.svg` with the ™ path removed. 3596 dots at 1440x900 (3230 at 1366x768, 3271 at 1366x640, 6888 at 1920x1080); ink top 62px, 78px, 94px and 110px respectively. The logo's own letterforms are legible, and no ™ specks remain |
+| Word gap halved | The gap between the `FRANKLIN` row and the `MEDIA` row is 82px before the shift and 44px after, measured on the rendered page at 1958px wide. Both words stay fully legible and neither row overlaps the other |
 | Blend release | `difference` at scroll 0, `normal` once scrolled, across all four desktop viewports |
 | Filter | `kafka` → 1 card, counter `01`; cleared → 24 cards, counter `24`; category `ai` → 6 cards, counter `06`; no match → 0 cards with the empty state shown |
 | Parity against the pre-Hugo site | Every measured value identical across five paths (libraries loaded, libraries blocked, reduced motion, mobile, and the filter and search states): card counts, group counts, filter button count and `aria-pressed`, visible card counts, the `sk-n` counter, the track direction, cards outside the viewport, `htmlClass`, ScrollTrigger registrations, menu focus behaviour and console errors. The only differences are the intended ones: the cards exist with scripting off, the `<noscript>` list is gone, and filtered-out cards are hidden rather than removed from the DOM |
@@ -759,6 +796,7 @@ specification, across viewports 1280x620, 1366x640, 1366x768, 1440x900, 1920x108
 | Reduced motion | `reduce` class applied, all 31 statement words lit, no Lenis instance, all `.rv` visible, custom cursor at `opacity: 0` |
 | Mobile | Menu toggle opens the overlay, focus lands on the first menu link, Tab advances to the second, Escape closes it and returns focus to the toggle; work cards stack vertically with descriptions always visible |
 | Card hover | Cursor expands to 88px reading "Read"; card description expands to 220px at full opacity |
+| Deferred script loading | All four scripts carry `defer`. Rendered DOM diffed against the pre-change build in headless Chromium: identical apart from the CSS fingerprint hash and the three added `defer` attributes. Every inline style GSAP wrote is byte-identical. `html` class `js lenis`, `no-pin` absent, `#say` split into 33 word spans, `#sk-n` reads `24`, 0 console errors |
 
 The engagement track's reachability was checked across four paths, since the pinned
 layout is the one feature that depends entirely on GSAP:
@@ -790,15 +828,17 @@ checked both with the libraries loaded and with GSAP and Lenis stripped:
 | Escape closes and returns focus to the toggle | pass | pass |
 | Open then immediately close returns focus to the toggle | pass | pass |
 
-Two gaps were measured on the build described here and are recorded in section 16 rather
-than fixed here, since fixing them changes the visual design and the dialog semantics
-respectively. These are observations of this build, not a claim that the gaps persist
-through future changes — re-measure them if the track or the overlay is touched:
+Three gaps were measured on the build described here and are recorded in section 16 rather
+than fixed here, since fixing them changes the visual design, the dialog semantics and the
+button styling respectively. These are observations of this build, not a claim that the gaps
+persist through future changes — re-measure them if the track, the overlay or the filter
+bar is touched:
 
 | Gap | Measurement |
 |---|---|
 | Focus escapes the menu overlay | Tab 8 lands on the "All 24" filter button and Tab 9 on "AI Systems 6", both outside the overlay, while the overlay is still open |
 | Control border contrast | The `--dim` ring is 1.76:1 on `--bg` (filter buttons, transparent background) and 1.63:1 on `--panel` (search input), both below the 3:1 that WCAG 1.4.11 requires. The hover and focus rings use `--acid` at 17.2:1 and pass |
+| Pressed filter count contrast | The count numeral on an acid-filled filter button composites to `#647822` on `#D4FF3F` — 4.27:1, against the 4.5:1 WCAG 1.4.3 requires for 15px bold text. Lighthouse 13.5.0 against the live site, 2026-12-02 |
 
 One measurement in the table above looks inconsistent across paths and is not. `allRvVisible`
 reads false on the two GSAP paths and true on the library-blocked and reduced-motion paths: with

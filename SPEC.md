@@ -206,7 +206,7 @@ of static type.
 - **Statement** — a large lead paragraph whose words illuminate from `--dim` to `--bone`
   as it passes through the viewport; the word beginning "craft" lights in `--acid`.
 - **Prose** — two paragraphs, the first in `--bone`, the second in `--smoke`.
-- **Chip list** — 15 pill-shaped skill tags summarising the stack.
+- **Chip list** — 15 square-cornered skill tags summarising the stack.
 - **Stats** — four count-up figures: 100% contract success rate, 15k+ hours logged, 20+
   years engineering, 17 contracts completed.
 
@@ -233,7 +233,7 @@ Heading `Work that stayed shipped`, with a live `NN / 06` progress counter.
 Six engagement cards on a horizontal track. On desktop the track is pinned for the length
 of its scroll distance and translated horizontally; the counter tracks the visible
 position. Each card carries a type, title, date range, a hidden-until-hover description,
-and technology pills, plus a large stroked ordinal.
+and square-cornered technology tags, plus a large stroked ordinal.
 
 Card data:
 
@@ -277,7 +277,7 @@ The category id and the card tag are different things: the `data` group is label
 "Data & Messaging" but its cards carry the tags `Data` and `Messaging`.
 
 **Engagements** — `content/engagements/<slug>.md`, 6 files. Front matter carries `title`,
-`type`, `period`, `description`, `tags` (the technology pills) and `weight`.
+`type`, `period`, `description`, `tags` (the technology tags) and `weight`.
 
 **Sections** — `content/sections/<name>.md`, 6 files. Front matter carries the structured
 copy for that section — the hero lead, the about statement, chips, stats, the process

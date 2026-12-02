@@ -648,6 +648,12 @@ from the DOM.
   strokes and the scroll indicator track are decorative rather than component boundaries
   and are out of scope for 1.4.11. The fix is to raise the resting border to `--smoke`
   (5.4:1 on `--panel`) or to lighten `--dim`, at the cost of a heavier resting appearance.
+- **The count numeral on the pressed filter button fails WCAG 1.4.3.** The count inside an
+  active filter button is `rgba(9,9,10,.55)` over the `--acid` fill, which composites to
+  `#647822` on `#D4FF3F` — **4.27:1**, against the 4.5:1 that 1.4.3 requires for 15px bold
+  text. Measured by Lighthouse 13.5.0 against the live site on 2026-12-02. The label text
+  beside it is `--bg` on `--acid` and passes; only the numeral fails. The fix is to darken
+  the numeral, at the cost of a less muted count on the active button.
 - **The menu overlay has no focus trap.** It is marked `role="dialog"` with
   `aria-modal="true"`, but nothing constrains Tab to the overlay. Focus enters on the
   first link, walks the five section links and the two footer links, then continues into
@@ -798,15 +804,17 @@ checked both with the libraries loaded and with GSAP and Lenis stripped:
 | Escape closes and returns focus to the toggle | pass | pass |
 | Open then immediately close returns focus to the toggle | pass | pass |
 
-Two gaps were measured on the build described here and are recorded in section 16 rather
-than fixed here, since fixing them changes the visual design and the dialog semantics
-respectively. These are observations of this build, not a claim that the gaps persist
-through future changes — re-measure them if the track or the overlay is touched:
+Three gaps were measured on the build described here and are recorded in section 16 rather
+than fixed here, since fixing them changes the visual design, the dialog semantics and the
+button styling respectively. These are observations of this build, not a claim that the gaps
+persist through future changes — re-measure them if the track, the overlay or the filter
+bar is touched:
 
 | Gap | Measurement |
 |---|---|
 | Focus escapes the menu overlay | Tab 8 lands on the "All 24" filter button and Tab 9 on "AI Systems 6", both outside the overlay, while the overlay is still open |
 | Control border contrast | The `--dim` ring is 1.76:1 on `--bg` (filter buttons, transparent background) and 1.63:1 on `--panel` (search input), both below the 3:1 that WCAG 1.4.11 requires. The hover and focus rings use `--acid` at 17.2:1 and pass |
+| Pressed filter count contrast | The count numeral on an acid-filled filter button composites to `#647822` on `#D4FF3F` — 4.27:1, against the 4.5:1 WCAG 1.4.3 requires for 15px bold text. Lighthouse 13.5.0 against the live site, 2026-12-02 |
 
 One measurement in the table above looks inconsistent across paths and is not. `allRvVisible`
 reads false on the two GSAP paths and true on the library-blocked and reduced-motion paths: with

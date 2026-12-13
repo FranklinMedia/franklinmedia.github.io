@@ -166,23 +166,28 @@ html.mn-open,html.mn-open body{overflow:hidden}
 .vp .video-js .vjs-poster{background-size:contain;background-color:var(--bg)}
 
 /* the big play button: an acid square with the play glyph in the background
-   colour, and acid in every state, hover and focus included */
-.vp .video-js .vjs-big-play-button{border-radius:0;background:var(--acid);color:var(--bg);border:0;width:84px;height:84px;line-height:84px;font-size:36px;margin-top:-42px;margin-left:-42px;transition:background .3s var(--ease)}
-.vp .video-js .vjs-big-play-button:hover,.vp .video-js .vjs-big-play-button:focus,.vp .video-js .vjs-big-play-button:active{background:var(--acid);color:var(--bg)}
+   colour, and acid in every state. The vendor stylesheet has hover and focus
+   rules of its own (`.video-js:hover .vjs-big-play-button` and
+   `.video-js .vjs-big-play-button:focus`), and it loads after this file, so
+   the theme only wins those states on `!important`. */
+.vp .video-js .vjs-big-play-button{border-radius:0;background:var(--acid)!important;color:var(--bg)!important;border:0!important;width:84px;height:84px;line-height:84px;font-size:36px;margin-top:-42px;margin-left:-42px;transition:background .3s var(--ease)}
+.vp .video-js .vjs-big-play-button:hover,.vp .video-js .vjs-big-play-button:focus,.vp .video-js .vjs-big-play-button:active{background:var(--acid)!important;color:var(--bg)!important}
 .vp .video-js .vjs-big-play-button .vjs-icon-placeholder:before{line-height:84px}
 
 /* the time tooltip
    Video.js renders it twice: one inside the played range and one in the
    cursor readout, and on hover both show at once. The range copy is dropped
-   and the cursor one is themed to the site. */
-.vp .video-js .vjs-play-progress .vjs-time-tooltip{display:none}
-.vp .video-js .vjs-mouse-display .vjs-time-tooltip{background:var(--panel);color:var(--bone);border:1px solid var(--dim);border-radius:0;font-family:var(--d);font-weight:800;font-size:15px;padding:4px 8px}
+   and the cursor one is themed to the site. The vendor shows it on hover with
+   a rule the theme cannot outrank on specificity alone, hence `!important`. */
+.vp .video-js .vjs-play-progress .vjs-time-tooltip{display:none!important}
+.vp .video-js .vjs-progress-control .vjs-mouse-display .vjs-time-tooltip{background:var(--panel);color:var(--bone);border:1px solid var(--dim);border-radius:0;font-family:var(--d);font-weight:800;font-size:15px;padding:4px 8px}
 
-/* the control bar, always on: it carries the time readout and the pause control */
+/* the control bar, always on: it carries the time readout and the pause control
+   The controls keep the vendor's own width and height: the mute control holds
+   the volume slider, and forcing a width on it throws the speaker out of
+   centre. Only the bar itself is themed. */
 .vp .video-js .vjs-control-bar{display:flex;background:var(--panel);border-top:1px solid var(--dim);height:3em;font-size:12px;align-items:center}
 .vp .video-js .vjs-user-inactive .vjs-control-bar{opacity:1;visibility:visible;pointer-events:auto}
-.vp .video-js .vjs-control{display:flex;align-items:center;justify-content:center;width:3em;height:3em;line-height:3em}
-.vp .video-js .vjs-button .vjs-icon-placeholder:before{line-height:3em;font-size:1.1em}
 .vp .video-js .vjs-button:hover .vjs-icon-placeholder:before{color:var(--acid)}
 .vp .video-js .vjs-button:focus-visible{outline:2px solid var(--acid);outline-offset:-2px}
 

@@ -230,6 +230,19 @@ The rules are scoped `.vp .video-js .vjs-*` rather than `.vp .vjs-*`: the vendor
 stylesheet loads after the site stylesheet, so the extra class is what keeps the site
 theme winning on specificity rather than on source order.
 
+Two of the rules carry `!important`, and they are the two the vendor stylesheet cannot
+be outranked on specificity alone:
+
+- **The big play button.** The vendor has its own `:hover` and `:focus` rules for it,
+  and the hover rule ties with the theme's resting rule, so the vendor won on source
+  order and the button turned its translucent grey on hover. `!important` on the
+  background and the colour is what makes it acid in every state.
+- **The duplicate time tooltip.** The vendor shows the tooltip on hover with a rule
+  that outranks the theme's `display:none` on specificity.
+
+The controls keep the vendor's own width and height. The mute control holds the volume
+slider, and forcing a width on it throws the speaker out of centre.
+
 ### 6.4 Motion
 
 One easing curve throughout: `--ease: cubic-bezier(.16, 1, .3, 1)`. Durations 0.25–0.8s

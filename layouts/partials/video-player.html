@@ -28,19 +28,9 @@
 {{- /* The frame ratio, as Video.js wants it ("16:9") and as a number for the
        fallback path, which sizes the plain video element with CSS. */ -}}
 {{- $aspect := .aspect | default "16:9" -}}
-{{- $ratio := 1.7778 -}}
-{{- $parts := split $aspect ":" -}}
-{{- if eq (len $parts) 2 -}}
-{{- $w := index $parts 0 -}}
-{{- $h := index $parts 1 -}}
-{{- if and (ne $w "") (ne $h "") (ne $h "0") -}}
-{{- $ratio = div (float $w) (float $h) -}}
-{{- end -}}
-{{- else if ne (trim $aspect " ") "0" -}}
-{{- $ratio = float $aspect -}}
-{{- end -}}
+{{- $ratio := printf "%.4f" (float (printf "%v" (partial "aspect-ratio.html" (dict "aspect" $aspect)))) -}}
 {{- page.Store.Set "hasVideo" true -}}
-<figure class="vp vp--{{ $mode }}{{ with .class }} {{ . }}{{ end }}" data-video data-video-mode="{{ $mode }}" data-video-muted="{{ $muted }}" data-video-loop="{{ $loop }}" data-video-aspect="{{ $aspect }}" data-video-ratio="{{ printf "%.4f" $ratio }}">
+<figure class="vp vp--{{ $mode }}{{ with .class }} {{ . }}{{ end }}" style="--vp-ratio:{{ $ratio }}" data-video data-video-mode="{{ $mode }}" data-video-muted="{{ $muted }}" data-video-loop="{{ $loop }}" data-video-aspect="{{ $aspect }}" data-video-ratio="{{ $ratio }}">
   <video class="video-js vjs-big-play-centered" preload="metadata" playsinline{{ with .poster }} poster="{{ . }}"{{ end }} controls aria-label="{{ with .label }}{{ . }}{{ else }}Video{{ end }}">
     <source src="{{ $src }}" type="video/mp4">
     {{- with .captions }}

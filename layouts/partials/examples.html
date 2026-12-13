@@ -8,12 +8,14 @@
   {{- end }}
   <div class="ex-grid">
     {{- range $examples }}
-    <article class="ex rv">
+    {{- $aspect := .Params.aspect | default "16:9" }}
+    {{- $ratio := printf "%.4f" (float (printf "%v" (partial "aspect-ratio.html" (dict "aspect" $aspect)))) }}
+    <article class="ex rv" style="--vp-ratio:{{ $ratio }}">
       {{ partial "video-player.html" (dict
           "src" .Params.video
           "poster" .Params.poster
           "mode" (.Params.mode | default "click")
-          "aspect" .Params.aspect
+          "aspect" $aspect
           "captions" .Params.captions
           "label" .Title) }}
       <h3 class="ex-t">{{ .Title }}</h3>

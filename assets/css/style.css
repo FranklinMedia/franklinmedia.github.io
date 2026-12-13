@@ -145,13 +145,18 @@ html.mn-open,html.mn-open body{overflow:hidden}
   .card:hover .rs span{background:rgba(9,9,10,.1)}
 }
 
-/* examples section */
+/* examples section
+   The row is justified: every frame has the same height and the width follows
+   from the ratio, so a portrait clip sits narrow next to a landscape one
+   instead of stretching the row. The card is as wide as its frame, or 240px
+   where the frame is narrower, so the text still has a column to sit in. */
 .ex-sec{padding-top:clamp(90px,11vw,170px)}
 .ex-sec .kick{margin-bottom:40px}
 .ex-sec h2{font-size:clamp(48px,7vw,112px)}
 .ex-lead{color:var(--smoke);font-size:18px;max-width:60ch;margin-top:24px}
-.ex-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px;margin-top:clamp(32px,4vw,56px);align-items:start}
-.ex{background:var(--panel);padding:14px;display:flex;flex-direction:column}
+.ex-grid{display:flex;flex-wrap:wrap;gap:20px;margin-top:clamp(32px,4vw,56px);align-items:flex-start}
+.ex{--vp-h:clamp(220px,26vw,360px);background:var(--panel);padding:14px;display:flex;flex-direction:column;flex:0 0 auto;width:max(240px,calc(var(--vp-h) * var(--vp-ratio,1.7778)));max-width:100%}
+.ex .vp{height:var(--vp-h);width:calc(var(--vp-h) * var(--vp-ratio,1.7778));margin:0 auto}
 .ex-t{font-family:var(--d);font-weight:800;text-transform:uppercase;font-size:26px;line-height:1;margin:20px 0 8px;padding:0 8px}
 .ex-b{color:var(--smoke);font-size:15px;padding:0 8px 10px}
 
@@ -273,6 +278,8 @@ html.mn-open,html.mn-open body{overflow:hidden}
   .mag{justify-self:start}
   .fsearch{margin-left:0;width:100%}
   .fsearch input{width:100%}
+  .ex{width:100%;min-width:0}
+  .ex .vp{width:100%;height:auto;min-width:0}
 }
 @media (max-width:760px){
   .nav ul{display:none}

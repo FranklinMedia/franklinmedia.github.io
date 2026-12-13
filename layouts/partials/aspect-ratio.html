@@ -1,0 +1,18 @@
+{{- /* The numeric ratio for an aspect string.
+
+     Context: dict with `aspect`, either "16:9" or a plain number.
+     Returns the ratio as a number, for CSS calc() and for the data
+     attributes the script reads. */ -}}
+{{- $aspect := .aspect | default "16:9" -}}
+{{- $ratio := 1.7778 -}}
+{{- $parts := split $aspect ":" -}}
+{{- if eq (len $parts) 2 -}}
+{{- $w := index $parts 0 -}}
+{{- $h := index $parts 1 -}}
+{{- if and (ne $w "") (ne $h "") (ne $h "0") -}}
+{{- $ratio = div (float $w) (float $h) -}}
+{{- end -}}
+{{- else if ne (trim $aspect " ") "0" -}}
+{{- $ratio = float $aspect -}}
+{{- end -}}
+{{- printf "%.4f" $ratio -}}

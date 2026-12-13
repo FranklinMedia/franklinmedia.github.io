@@ -66,6 +66,7 @@ Source layout of the repository:
 | `layouts/index.html` | The single page: composes the section partials from the section list |
 | `layouts/partials/*.html` | One partial per section plus `head.html` and `scripts.html` |
 | `layouts/partials/video-player.html` | The video player component, one partial for every player |
+| `layouts/partials/aspect-ratio.html` | The numeric ratio for an aspect string, `16:9` or a number |
 | `layouts/shortcodes/video.html` | Markdown front door to the video player component |
 | `assets/css/style.css` | The whole stylesheet, source form |
 | `assets/js/app.js` | The whole script, source form |
@@ -321,9 +322,13 @@ scripting off, all six cards are in the document and reachable.
 ### 7.5 Examples `#examples`
 
 Heading `Portfolio Examples`, with one card per example. Each card carries a video
-player, the example title and a one-line blurb. The cards sit in a grid that starts each
-card at its own height, so a card with a taller frame does not leave a gap under its
-text.
+player, the example title and a one-line blurb.
+
+The row is justified. Every frame has the same height and the width follows from the
+ratio the example asks for, so a portrait clip sits narrow next to a landscape one
+instead of stretching the row. The card is as wide as its frame, or 240px where the
+frame is narrower, so the text still has a column to sit in. Below 900px the cards go
+full width and the frame follows the ratio at that width.
 
 The cards are rendered from `content/examples/`, one file per example. The default mode
 is click to play: the poster is shown with the Video.js control bar and the visitor
@@ -645,9 +650,11 @@ muted and loop flags. `assets/js/app.js` finds those elements and drives them:
 
 **The frame follows the ratio.** The `aspect` key sets the shape of the frame, `"16:9"`
 by default, and it is passed to Video.js as its `aspectRatio` option. The component also
-carries the ratio as a number in `data-video-ratio`, which the fallback path puts on the
-plain video element as a CSS `aspect-ratio`, so the frame has the same shape whether or
-not the library loaded. The video is letterboxed inside the frame.
+carries the ratio as a number in `data-video-ratio` and in a `--vp-ratio` custom
+property, which the fallback path puts on the plain video element as a CSS
+`aspect-ratio`, so the frame has the same shape whether or not the library loaded. The
+video is letterboxed inside the frame. `layouts/partials/aspect-ratio.html` turns the
+aspect string into that number.
 
 Autoplay only works muted, so autoplay and hover modes are muted and looping by default.
 Hover mode also plays on `focusin` and pauses on `focusout`, so the keyboard reaches the

@@ -28,10 +28,11 @@ Three audiences, in priority order:
 ## 2. Scope
 
 **In scope.** One page containing: hero, about statement, skill inventory with filtering,
-selected engagements, working method, contact.
+selected engagements, portfolio examples with video, working method, contact.
 
 **Out of scope.** No blog, no CMS, no analytics, no contact form, no CV download, no second
-page, no framework runtime. GitHub is the single outbound contact route.
+page, no framework runtime, no video hosting or transcoding pipeline. GitHub is the single
+outbound contact route.
 
 The site is one page with one stylesheet and one script. It is not a multi-page site and
 carries no per-page component model, so a static site generator is used for the build and
@@ -43,7 +44,7 @@ for the content, not for routing.
 |---|---|---|
 | C1 | One Hugo build produces the site; CSS and JS are separate fingerprinted assets | The content lives in `content/` and the markup in `layouts/`, so a template and a copy edit are different jobs |
 | C2 | No framework runtime | React/Vue would add a hydration cost for a page with no shared state; Hugo renders static HTML and ships no runtime |
-| C3 | Third-party JS is vendored into the repository and optional, never required | Site must be fully readable and navigable when the library scripts fail to load, and no third-party CDN is contacted at runtime |
+| C3 | Third-party JS is vendored into the repository and optional, never required | Site must be fully readable and navigable when the library scripts fail to load, and no third-party CDN is contacted at runtime. Video.js is the fourth vendored library and follows the same rule: the player degrades to a plain `<video>` |
 | C4 | Fonts are self-hosted and are the only render-blocking asset | Prevents flash of unstyled fallback and removes the last third-party request |
 | C5 | Single page, hash-anchored navigation | No routing needed for six sections |
 | C6 | Deployed by GitHub Actions from this repository | The live domain is served from `FranklinMedia/franklinmedia.github.io`, which now holds the Hugo source |
@@ -57,14 +58,20 @@ Source layout of the repository:
 | Path | Role |
 |---|---|
 | `hugo.toml` | Site configuration: base URL, params, markup and build settings |
-| `content/_index.md` | Home page front matter: title, description, keywords |
-| `content/sections/*.md` | One file per section: hero, about, skills, work, process, contact |
+| `content/_index.md` | Home page front matter: title, description, keywords, and the section list |
+| `content/sections/*.md` | One file per section: hero, about, skills, work, examples, process, contact |
 | `content/skills/*.md` | One file per skill: 24 files, front matter carries name, group, tag, blurb |
 | `content/engagements/*.md` | One file per engagement: 6 files, front matter carries type, period, description, tags |
-| `layouts/index.html` | The single page: composes the six section partials |
+| `content/examples/*.md` | One file per example: front matter carries title, blurb, video, poster, mode |
+| `layouts/index.html` | The single page: composes the section partials from the section list |
 | `layouts/partials/*.html` | One partial per section plus `head.html` and `scripts.html` |
+| `layouts/partials/video-player.html` | The video player component, one partial for every player |
+| `layouts/shortcodes/video.html` | Markdown front door to the video player component |
 | `assets/css/style.css` | The whole stylesheet, source form |
 | `assets/js/app.js` | The whole script, source form |
+| `assets/vendor/js/video.min.js` | Video.js 8.23.4, vendored, Apache 2.0 |
+| `assets/vendor/css/video-js.css` | Video.js control bar styles, vendored, icon font inlined |
+| `static/jaws.mp4`, `static/jaws.jpg` | The example clip and its poster |
 | `static/logo.svg` | Franklin Media mark shown in the header |
 | `static/og.png` | 1200x630 social card, dot-matrix name in site palette |
 | `static/favicon.svg` | Single acid `#D4FF3F` dot on transparent background |
@@ -79,6 +86,8 @@ Build output in `public/`:
 | `index.html` | The whole page | — |
 | `css/style.min.<hash>.css` | Stylesheet, minified and fingerprinted | relative path, with SRI |
 | `js/app.min.<hash>.js` | Script, minified and fingerprinted | relative path, with SRI, `defer` |
+| `vendor/js/video.min.<hash>.js` | Video.js, only on pages with a player | relative path, with SRI, `defer` |
+| `vendor/css/video-js.min.<hash>.css` | Video.js control bar styles, loaded without blocking render | relative path, with SRI |
 | `logo.svg` | Header mark | relative path |
 | `og.png` | Social card | **absolute** `https://franklinmedia.io/og.png` |
 | `favicon.svg`, `favicon-16.png`, `favicon-32.png`, `favicon.ico` | Favicons | relative path |
@@ -91,10 +100,11 @@ copies it verbatim from `static/`, so it keeps that path.
 
 ```
 content/ + layouts/  (Hugo build)
-├── content/_index.md        home front matter
+├── content/_index.md        home front matter and the section list
 ├── content/sections/*.md    section copy
 ├── content/skills/*.md      24 skills
 ├── content/engagements/*.md 6 engagements
+├── content/examples/*.md    portfolio examples
 └── layouts/
     ├── index.html           the page
     ├── partials/head.html   meta, Open Graph, fonts, stylesheet, boot script
@@ -105,26 +115,30 @@ content/ + layouts/  (Hugo build)
     ├── partials/about.html statement, prose, chip list, stats
     ├── partials/skills.html filter bar + grouped skill cards
     ├── partials/work.html   pinned horizontal engagement track
+    ├── partials/examples.html example grid with video players
     ├── partials/process.html three method steps + manifesto
     ├── partials/contact.html headline, contact block, footer
+    ├── partials/video-player.html the video player component
+    ├── shortcodes/video.html markdown front door to the player component
     └── partials/scripts.html vendored library scripts + the fingerprinted app script
 
 public/index.html
 ├── <head>          meta, Open Graph, Twitter card, fonts, stylesheet
 ├── <body>
 │   ├── .skip        skip link
-│   ├── header.nav   fixed header: logo + 4 anchors + mobile toggle
+│   ├── header.nav   fixed header: logo + 5 anchors + mobile toggle
 │   ├── .mnav        mobile menu overlay (dialog)
 │   ├── main#content
 │   │   ├── .hero        canvas dot-matrix + meta row
 │   │   ├── #about       statement, prose, chip list, stats
 │   │   ├── #skills      filter bar + grouped skill cards
 │   │   ├── #work        pinned horizontal engagement track
+│   │   ├── #examples    example cards with video players
 │   │   ├── #process     three method steps + manifesto
 │   │   └── #contact     headline, contact block, footer
 │   ├── .cur        custom cursor
-│   └── <script>    deferred: filters, menu, matrix, scroll effects, cursor
-└── vendor (optional)  GSAP 3.12.5 + ScrollTrigger, Lenis 1.1.13, served from the site root
+│   └── <script>    deferred: filters, menu, matrix, scroll effects, cursor, players
+└── vendor (optional)  GSAP 3.12.5 + ScrollTrigger, Lenis 1.1.13, Video.js 8.23.4, served from the site root
 ```
 
 All page content lives in `content/`, not in the templates, so content edits touch one
@@ -135,11 +149,22 @@ place and never a layout. The templates hold only section scaffolding.
 animation is gated on the `js` class, so a deferred swap would paint the content visible,
 then hide it, then reveal it.
 
-**Dependency policy.** GSAP and Lenis are vendored into `assets/vendor/js/` and served
+**Dependency policy.** GSAP, Lenis and Video.js are vendored into `assets/vendor/` and served
 from the site root. The site contacts no third-party origin at runtime: no CDN, no font
-service, no analytics. The libraries are used only for scroll-linked motion. The code path
+service, no analytics. GSAP and Lenis are used only for scroll-linked motion. The code path
 is guarded by `if (window.gsap && window.ScrollTrigger && !REDUCE)` with an `else` branch
-that restores every hidden element. No feature is exclusive to the animated path.
+that restores every hidden element. No feature is exclusive to the animated path. Video.js
+drives the video players, and the player markup stands without it: the script branch is
+guarded by `if (window.videojs)` and the fallback applies the same behaviour to the plain
+`<video>` element.
+
+**Section list.** The order of the sections, their titles and whether they appear in the
+header nav are declared once, in the `sections` list in `content/_index.md` front matter.
+`layouts/index.html` ranges it and renders each section partial by name, passing the
+section index to the partial; `layouts/partials/nav.html` and `layouts/partials/mnav.html`
+read the same list for the header nav and the mobile index. The page body, the desktop nav
+and the mobile index therefore cannot drift apart, and the counter in each section's kick
+line is the position in that list.
 
 **Script loading.** All four scripts in `layouts/partials/scripts.html` carry `defer`.
 `defer` preserves document order for execution, so GSAP, ScrollTrigger and Lenis still run
@@ -256,13 +281,26 @@ Cards 01 and 02 are the current and flagship engagements and carry the most weig
 page order. The cards are rendered at build time, so there is no `<noscript>` list: with
 scripting off, all six cards are in the document and reachable.
 
-### 7.5 Process `#process`
+### 7.5 Examples `#examples`
+
+Heading `Portfolio Examples`, with one card per example. Each card carries a video
+player, the example title and a one-line blurb.
+
+The cards are rendered from `content/examples/`, one file per example. The default mode
+is click to play: the poster is shown with the Video.js control bar and the visitor
+starts the clip. The mode is per example, so an entry can autoplay or play on hover
+instead.
+
+One example ships as a placeholder, pointing at the `jaws` clip. The section holds no
+real work until the content files are replaced.
+
+### 7.6 Process `#process`
 
 Three steps — Orchestrate, Observe, Ship — each with a numeral, a body paragraph naming
 the specific tooling, and a tag line. Below them, a manifesto pairing a large statement
 with a supporting paragraph. The stance: the model is a component, not the product.
 
-### 7.6 Contact `#contact`
+### 7.7 Contact `#contact`
 
 Closing headline `Let's build something solid`, with "solid" in acid. Contact block: an
 availability paragraph, the GitHub address as the primary link, a circular acid
@@ -285,7 +323,15 @@ The category id and the card tag are different things: the `data` group is label
 **Engagements** — `content/engagements/<slug>.md`, 6 files. Front matter carries `title`,
 `type`, `period`, `description`, `tags` (the technology tags) and `weight`.
 
-**Sections** — `content/sections/<name>.md`, 6 files. Front matter carries the structured
+**Section list** — `content/_index.md` front matter carries `sections`, a list of
+`{id, title, nav}`. `id` names the section partial and its content page
+(`/sections/<id>`), `title` is the label in the header nav and the mobile index, and
+`nav` says whether the entry appears in the header nav. The list is the single
+declaration of the page order: the page body, the header nav and the mobile index are
+all rendered from it, and the counter in each section's kick line is the position in
+the list.
+
+**Sections** — `content/sections/<name>.md`, 7 files. Front matter carries the structured
 copy for that section — the hero lead, the about statement, chips, stats, the process
 steps, the manifesto — and the body holds the prose paragraphs that are wrapped by an
 element able to carry the `.rv` reveal class.
@@ -294,6 +340,11 @@ Escaping is the template's job: Hugo escapes what it renders, so the hand-writte
 helper that used to wrap the two inline data arrays is gone. Text that is meant to carry
 inline markup — the hero lead, the manifesto statement, the contact headline — is passed
 through `safeHTML` and is author-controlled.
+
+**Examples** — `content/examples/<slug>.md`, one file per example. Front matter carries
+`title`, `blurb`, `video` (the path of the video file), `poster` (the path of the poster
+image), an optional `mode` (`click`, `autoplay` or `hover`, default `click`) and an
+optional `captions` path. The files are not rendered as pages.
 
 **Skill search.** Each rendered card carries `data-search`, the lowercased concatenation of
 name, blurb and tag, so the filter compares one string instead of three.
@@ -533,6 +584,35 @@ Two details make that work:
   counts, and the script only moves `aria-pressed` to the active category. Rebuilding
   them would throw away the server-computed counts.
 
+### 9.9 Video players
+
+One component, `layouts/partials/video-player.html`, renders every player on the site.
+It takes a dict: `src`, `poster`, `mode`, `muted`, `controls`, `loop`, `captions`,
+`label` and `class`. `layouts/shortcodes/video.html` is the markdown front door to the
+same partial.
+
+The component renders a native `<video>` element carrying `data-video`, the mode and the
+muted and loop flags. `assets/js/app.js` finds those elements and drives them:
+
+- **With Video.js loaded**, the element is handed to `videojs()` with `fluid: true`,
+  `controls` on for click mode, and the muting and looping the mode asks for. The native
+  `controls` attribute is removed afterwards, because Video.js draws its own control bar.
+- **Without Video.js**, the same behaviour is applied to the plain element: click mode
+  keeps the native controls, autoplay mode mutes and plays, hover mode plays on
+  `mouseenter` and pauses on `mouseleave`.
+
+Autoplay only works muted, so autoplay and hover modes are muted and looping by default.
+Hover mode also plays on `focusin` and pauses on `focusout`, so the keyboard reaches the
+clip.
+
+Reduced motion turns the modes that move on their own into click to play: no autoplay, no
+play on hover, the poster stays. The autoplay mode shows no control bar, so it carries no
+way to stop the clip and must only be used where the video is decorative.
+
+Video.js is fetched only on pages that hold a player. The player partial sets
+`hasVideo` in the page store and `layouts/partials/scripts.html` includes the script
+only then. It is deferred, so it never blocks parsing.
+
 ## 10. Accessibility
 
 | Requirement | Implementation |
@@ -546,6 +626,8 @@ Two details make that work:
 | Focus management | Focus moves into the menu on open, returns to the toggle on close |
 | Reduced motion | All animation disabled; every `.rv` element forced visible; matrix drawn once |
 | Selection | `--acid` background with `--bg` text |
+| Video | A player is a native `<video>` with an `aria-label`; the fallback text inside the element links to the file |
+| Moving video | Autoplay and hover modes are muted, and reduced motion turns both into click to play. The autoplay mode carries no pause control — see section 16 |
 | Text contrast | `--bone` on `--bg` is 16.5:1; `--smoke` on `--bg` is 5.9:1; `--bone` on `--panel` is 15.3:1; `--smoke` on `--panel` is 5.4:1. All four text pairs pass AA at body size. This covers text only — the non-text contrast of control borders is a separate criterion and is not fully met; see section 16 |
 
 ## 11. Responsive rules
@@ -553,6 +635,7 @@ Two details make that work:
 | Breakpoint | Change |
 |---|---|
 | ≤ 900px | Skill cards to 2 columns; stats to 2 columns with a 40px row gap; prose to a single column; process steps stack; manifesto and contact rows collapse to one column; search field full width |
+| ≤ 660px | The example grid drops to one column: it is `repeat(auto-fit, minmax(320px, 1fr))` |
 | ≤ 760px | Inline nav links hidden, menu toggle shown; hero becomes `88svh` with `min-height: 560px`; hero meta becomes a single column; scroll indicator hidden; work track becomes a vertical stack with card descriptions always visible; skill cards to 1 column; work progress counter hidden |
 | ≥ 761px | Horizontal pinned track and the desktop menu treatment |
 
@@ -574,6 +657,12 @@ breakpoint change rather than left active.
 - `devicePixelRatio` is capped at 2.
 - Scroll and pointer listeners are passive where the event does not need to prevent default.
 - The custom cursor uses a single `requestAnimationFrame` loop shared by all listeners.
+- Video.js is 687 KB and is fetched only on pages that hold a player. It is `defer`red, so
+  it never blocks parsing.
+- The Video.js stylesheet is loaded without blocking render and carries its icon font
+  inline as a data URI, so the control bar costs no font request.
+- Players use `preload="metadata"`, so the browser does not pull the whole video before
+  the visitor asks for it.
 
 ## 13. SEO and social
 
@@ -645,6 +734,14 @@ Checks that must pass before any change is considered done:
    have no focusable children and `focus()` fails silently, leaving the keyboard on the
    toggle with no error in the console.
 
+9. **Video player.** With Video.js loaded, the player element carries the Video.js
+   classes and the control bar is present, and the poster is shown. With
+   `/vendor/js/video.min.*.js` blocked, the native `controls` attribute is still on the
+   element, the clip is still playable and the console is clean.
+10. **Section list.** The page body, the header nav and the mobile index list the same
+    sections in the same order, the kick counters match the mobile index numbers, and
+    changing the order in `content/_index.md` moves all three together.
+
 **Parity check.** The pre-Hugo site and the Hugo build must agree on every observable
 value above, except for the deliberate differences: the cards exist with scripting off,
 the `<noscript>` list is gone, and the filtered-out cards are hidden rather than removed
@@ -701,6 +798,22 @@ from the DOM.
   About; the desktop header has four and omits it, since About is the first section below
   the fold. Not a defect, but the two navigations are not equivalent.
 
+### Video gaps
+
+- **The examples section ships placeholder content.** One entry, "Placeholder clip",
+  points at the `jaws` file. The section reads as empty of real work until the content
+  files are replaced.
+- **The autoplay mode has no pause control.** It shows no control bar, so a visitor
+  cannot stop the clip. WCAG 2.2.2 asks for a way to pause moving content that starts by
+  itself and runs past five seconds. The mode is meant for decorative video only.
+- **No captions ship.** The component takes a `captions` path and renders a `<track>`, but
+  no `.vtt` file is in the repository, so the videos have no captions. A video with
+  meaning and no captions fails WCAG 1.2.2.
+- **The example video is one H.264 MP4 with no alternative.** `jaws.mp4` is H.264 at
+  720x1280 with a FLAC audio track in an MP4 container. There is no WebM or AV1
+  alternative, so the clip will not play in a browser without H.264 support, and Safari
+  may not decode the FLAC audio.
+
 ### Resolved by the build
 
 - **The scripting-off gap is closed.** Before the Hugo build, a visitor without
@@ -744,11 +857,17 @@ from the DOM.
   diverge the moment either is edited. `:where(html.no-pin)` sits at 0,2,0 — level with
   both — so the later narrow-viewport rules win at mobile widths and the base rule's
   `max-height: 0` is overridden by source order in the stacked paths.
+- **Never make Video.js required.** The player component must keep working when the
+  script is blocked: the native `<video>` carries the poster and the controls, and the
+  modes are applied to it directly.
+- **Keep the section list in `content/_index.md`.** The page body, the header nav and the
+  mobile index are rendered from it. Adding a section means adding one entry there and
+  one partial; the counters follow.
 - **Keep the content in `content/`.** Templates hold scaffolding only: copy lives in
-  `content/sections/`, `content/skills/` and `content/engagements/`, and every edit to it
-  is a front matter or body edit, never a template edit.
-- **Never give a content page a rendered output.** The skill, engagement and section
-  files carry `build: { render: never }` in front matter, so they stay out of the published
+  `content/sections/`, `content/skills/`, `content/engagements/` and `content/examples/`,
+  and every edit to it is a front matter or body edit, never a template edit.
+- **Never give a content page a rendered output.** The skill, engagement, example and
+  section files carry `build: { render: never }` in front matter, so they stay out of the published
   output while remaining in the site collections the templates read. `build: { list:
   never }` must not be used on them: it removes them from the collections and the page
   goes blank.

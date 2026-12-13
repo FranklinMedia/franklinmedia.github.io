@@ -31,6 +31,7 @@ One page containing:
 - an about statement with summary stats
 - a skill inventory filterable by category and free-text search
 - selected engagements
+- portfolio examples with video
 - the working method
 - a contact section with GitHub as the outbound route
 

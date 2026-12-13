@@ -1,0 +1,8 @@
+{{ $example := site.GetPage "/sections/examples" }}
+<section class="statement pad" id="example">
+  <div class="kick rv"><i></i><b>{{ printf "%02d" .n }}</b> {{ $example.Params.kicker }}</div>
+  <p class="say" id="say">{{ $example.Params.statement }}</p>
+  <div class="pr-text rv" style="margin-top:clamp(40px,5vw,80px)">
+    {{ $example.Content }}
+  </div>
+</section>

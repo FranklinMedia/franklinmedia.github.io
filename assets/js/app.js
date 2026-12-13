@@ -372,7 +372,8 @@
     if (window.videojs){
       player = window.videojs(video, {
         fluid: true,
-        controls: mode === 'click',
+        aspectRatio: '16:9',
+        controls: true,
         autoplay: false,
         muted: muted,
         loop: loop,

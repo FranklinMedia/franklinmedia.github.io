@@ -156,15 +156,51 @@ html.mn-open,html.mn-open body{overflow:hidden}
 .ex-b{color:var(--smoke);font-size:15px;padding:0 8px 10px}
 
 /* video player
-   The wrapper is the player container, the Video.js control bar is restyled
-   to the site palette: square corners, acid progress. */
-.vp{margin:0;background:#000;position:relative;overflow:hidden}
-.vp .video-js{width:100%;display:block}
-.vp .vjs-tech{object-fit:cover}
-.vp .vjs-big-play-button{border-radius:0;background:var(--acid);color:var(--bg);border:0}
-.vp .vjs-control-bar{background:rgba(9,9,10,.85)}
-.vp .vjs-play-progress,.vp .vjs-volume-level{background:var(--acid)}
-.vp .vjs-slider{background:rgba(236,234,228,.25)}
+   Video.js themed to the site: square corners everywhere, the panel
+   background, acid for progress and hover, the display face for the time
+   readout. The rules are scoped to .vp .video-js so they outrank the vendor
+   stylesheet on specificity, whatever order the two load in. */
+.vp{margin:0;background:var(--panel);position:relative;overflow:hidden}
+.vp .video-js{width:100%;display:block;font-family:var(--b)}
+.vp .video-js .vjs-tech{object-fit:contain;background:var(--bg)}
+.vp .video-js .vjs-poster{background-size:contain;background-color:var(--bg)}
+
+/* the big play button: an acid square with the play glyph in the background colour */
+.vp .video-js .vjs-big-play-button{border-radius:0;background:var(--acid);color:var(--bg);border:0;width:84px;height:84px;line-height:84px;font-size:36px;margin-top:-42px;margin-left:-42px;transition:background .3s var(--ease)}
+.vp .video-js .vjs-big-play-button:hover{background:var(--bone)}
+.vp .video-js .vjs-big-play-button .vjs-icon-placeholder:before{line-height:84px}
+
+/* the control bar, always on: it carries the time readout and the pause control */
+.vp .video-js .vjs-control-bar{display:flex;background:var(--panel);border-top:1px solid var(--dim);height:3em;font-size:12px;align-items:center}
+.vp .video-js .vjs-user-inactive .vjs-control-bar{opacity:1;visibility:visible;pointer-events:auto}
+.vp .video-js .vjs-control{display:flex;align-items:center;justify-content:center;width:3em;height:3em;line-height:3em}
+.vp .video-js .vjs-button .vjs-icon-placeholder:before{line-height:3em;font-size:1.1em}
+.vp .video-js .vjs-button:hover .vjs-icon-placeholder:before{color:var(--acid)}
+.vp .video-js .vjs-button:focus-visible{outline:2px solid var(--acid);outline-offset:-2px}
+
+/* progress and volume
+   The round knob Video.js draws at the end of each bar is dropped: the acid
+   fill is the indicator, and the site has no rounded corners. */
+.vp .video-js .vjs-progress-holder{background:rgba(236,234,228,.18);border-radius:0;height:4px;margin:0}
+.vp .video-js .vjs-play-progress{background:var(--acid);border-radius:0}
+.vp .video-js .vjs-play-progress:before{display:none}
+.vp .video-js .vjs-load-progress{background:transparent;border-radius:0}
+.vp .video-js .vjs-load-progress div{background:var(--dim);border-radius:0}
+.vp .video-js .vjs-slider{background:rgba(236,234,228,.18);border-radius:0}
+.vp .video-js .vjs-volume-level{background:var(--acid);border-radius:0}
+.vp .video-js .vjs-volume-level:before{display:none}
+.vp .video-js .vjs-volume-panel{background:var(--panel);border:1px solid var(--dim);border-radius:0}
+
+/* the time readout, in the display face like the other numerals on the site */
+.vp .video-js .vjs-time-control{font-family:var(--d);font-weight:800;font-size:17px;color:var(--smoke);line-height:3em;padding:0 2px}
+.vp .video-js .vjs-current-time,.vp .video-js .vjs-duration{color:var(--smoke)}
+.vp .video-js .vjs-time-divider{color:var(--smoke);padding:0 4px}
+.vp .video-js .vjs-picture-in-picture-control{display:none}
+
+/* the loading spinner and the error panel */
+.vp .video-js .vjs-loading .vjs-spinner{border-color:var(--acid) transparent transparent transparent}
+.vp .video-js .vjs-error .vjs-error-display{background:var(--panel);border:1px solid var(--acid);border-radius:0}
+.vp .video-js .vjs-error .vjs-error-msg{color:var(--bone)}
 .vp-note{color:var(--smoke);padding:16px;font-size:15px}
 
 /* process */

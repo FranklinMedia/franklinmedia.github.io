@@ -210,6 +210,20 @@ unless it is the lead paragraph of a block, which uses `--bone`.
 - Grid: 12 columns for the manifesto and contact rows; 3 columns for skill cards and
   process steps; 4 columns for stats.
 
+### 6.3a The video player theme
+
+The Video.js control bar is themed to the site rather than left at the library default:
+the panel background with a `--dim` top rule, acid for the played progress and the volume
+level, `--smoke` for the time readout set in the display face like the other numerals on
+the page, square corners throughout, and the round knob Video.js draws at the end of the
+progress bar dropped in favour of the acid fill. The play button is an acid square with
+the glyph in the background colour, and the control bar stays visible instead of fading
+out on idle.
+
+The rules are scoped `.vp .video-js .vjs-*` rather than `.vp .vjs-*`: the vendor
+stylesheet loads after the site stylesheet, so the extra class is what keeps the site
+theme winning on specificity rather than on source order.
+
 ### 6.4 Motion
 
 One easing curve throughout: `--ease: cubic-bezier(.16, 1, .3, 1)`. Durations 0.25–0.8s
@@ -595,8 +609,10 @@ The component renders a native `<video>` element carrying `data-video`, the mode
 muted and loop flags. `assets/js/app.js` finds those elements and drives them:
 
 - **With Video.js loaded**, the element is handed to `videojs()` with `fluid: true`,
-  `controls` on for click mode, and the muting and looping the mode asks for. The native
-  `controls` attribute is removed afterwards, because Video.js draws its own control bar.
+  `aspectRatio: '16:9'`, `controls` on in every mode, and the muting and looping the mode
+  asks for. The native `controls` attribute is removed afterwards, because Video.js draws
+  its own control bar. The frame is 16:9 whatever the source is, so the cards in the
+  examples grid keep one shape; the video is letterboxed inside it.
 - **Without Video.js**, the same behaviour is applied to the plain element: click mode
   keeps the native controls, autoplay mode mutes and plays, hover mode plays on
   `mouseenter` and pauses on `mouseleave`.
@@ -606,8 +622,8 @@ Hover mode also plays on `focusin` and pauses on `focusout`, so the keyboard rea
 clip.
 
 Reduced motion turns the modes that move on their own into click to play: no autoplay, no
-play on hover, the poster stays. The autoplay mode shows no control bar, so it carries no
-way to stop the clip and must only be used where the video is decorative.
+play on hover, the poster stays. The control bar is on in every mode and stays visible, so
+a clip that starts by itself can always be paused.
 
 Video.js is fetched only on pages that hold a player. The player partial sets
 `hasVideo` in the page store and `layouts/partials/scripts.html` includes the script
@@ -627,7 +643,7 @@ only then. It is deferred, so it never blocks parsing.
 | Reduced motion | All animation disabled; every `.rv` element forced visible; matrix drawn once |
 | Selection | `--acid` background with `--bg` text |
 | Video | A player is a native `<video>` with an `aria-label`; the fallback text inside the element links to the file |
-| Moving video | Autoplay and hover modes are muted, and reduced motion turns both into click to play. The autoplay mode carries no pause control — see section 16 |
+| Moving video | Autoplay and hover modes are muted, and reduced motion turns both into click to play. The control bar is always visible, so a moving clip can be paused |
 | Text contrast | `--bone` on `--bg` is 16.5:1; `--smoke` on `--bg` is 5.9:1; `--bone` on `--panel` is 15.3:1; `--smoke` on `--panel` is 5.4:1. All four text pairs pass AA at body size. This covers text only — the non-text contrast of control borders is a separate criterion and is not fully met; see section 16 |
 
 ## 11. Responsive rules
@@ -803,9 +819,6 @@ from the DOM.
 - **The examples section ships placeholder content.** One entry, "Placeholder clip",
   points at the `jaws` file. The section reads as empty of real work until the content
   files are replaced.
-- **The autoplay mode has no pause control.** It shows no control bar, so a visitor
-  cannot stop the clip. WCAG 2.2.2 asks for a way to pause moving content that starts by
-  itself and runs past five seconds. The mode is meant for decorative video only.
 - **No captions ship.** The component takes a `captions` path and renders a `<track>`, but
   no `.vtt` file is in the repository, so the videos have no captions. A video with
   meaning and no captions fails WCAG 1.2.2.

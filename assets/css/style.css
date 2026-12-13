@@ -150,7 +150,7 @@ html.mn-open,html.mn-open body{overflow:hidden}
 .ex-sec .kick{margin-bottom:40px}
 .ex-sec h2{font-size:clamp(48px,7vw,112px)}
 .ex-lead{color:var(--smoke);font-size:18px;max-width:60ch;margin-top:24px}
-.ex-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px;margin-top:clamp(32px,4vw,56px)}
+.ex-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px;margin-top:clamp(32px,4vw,56px);align-items:start}
 .ex{background:var(--panel);padding:14px;display:flex;flex-direction:column}
 .ex-t{font-family:var(--d);font-weight:800;text-transform:uppercase;font-size:26px;line-height:1;margin:20px 0 8px;padding:0 8px}
 .ex-b{color:var(--smoke);font-size:15px;padding:0 8px 10px}
@@ -203,8 +203,9 @@ html.mn-open,html.mn-open body{overflow:hidden}
 .vp .video-js .vjs-volume-level{background:var(--acid);border-radius:0}
 .vp .video-js .vjs-volume-level:before{display:none}
 
-/* the time readout, in the display face like the other numerals on the site */
-.vp .video-js .vjs-time-control{font-family:var(--d);font-weight:800;font-size:17px;color:var(--smoke);line-height:3em;padding:0 2px}
+/* the time readout is not shown: the bar carries the play button, the volume
+   and the progress, and the running time is noise on a portfolio card */
+.vp .video-js .vjs-time-control{display:none}
 .vp .video-js .vjs-current-time,.vp .video-js .vjs-duration{color:var(--smoke)}
 .vp .video-js .vjs-time-divider{color:var(--smoke);padding:0 4px}
 .vp .video-js .vjs-picture-in-picture-control{display:none}

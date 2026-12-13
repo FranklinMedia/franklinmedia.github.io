@@ -362,6 +362,8 @@
     if (!video) return;
     const muted = el.dataset.videoMuted === 'true';
     const loop = el.dataset.videoLoop === 'true';
+    const aspect = el.dataset.videoAspect || '16:9';
+    const ratio = el.dataset.videoRatio || '1.7778';
     let player = null;
     const play = () => {
       const p = player ? player.play() : video.play();
@@ -372,7 +374,7 @@
     if (window.videojs){
       player = window.videojs(video, {
         fluid: true,
-        aspectRatio: '16:9',
+        aspectRatio: aspect,
         controls: true,
         autoplay: false,
         muted: muted,
@@ -381,6 +383,10 @@
       });
       // Video.js draws its own control bar; the native one would show through.
       video.removeAttribute('controls');
+    } else {
+      // No Video.js: the plain element takes the same frame, so the card keeps
+      // the shape the ratio asked for.
+      video.style.aspectRatio = ratio;
     }
 
     if (mode === 'autoplay'){

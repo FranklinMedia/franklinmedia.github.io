@@ -216,7 +216,9 @@ The Video.js control bar is themed to the site rather than left at the library d
 the panel background with a `--dim` top rule, acid for the played progress and the volume
 level, `--smoke` for the time readout set in the display face like the other numerals on
 the page, square corners throughout, and the round knob Video.js draws at the end of the
-progress bar dropped in favour of the acid fill. The play button is an acid square with
+progress bar dropped in favour of the acid fill. The time readout is not shown at all:
+the bar carries the play button, the volume and the progress, and the running time is
+noise on a portfolio card. The play button is an acid square with
 the glyph in the background colour, and it stays acid in every state, hover and focus
 included, so the pointer over it never changes it. The control bar stays visible instead
 of fading out on idle.
@@ -319,7 +321,9 @@ scripting off, all six cards are in the document and reachable.
 ### 7.5 Examples `#examples`
 
 Heading `Portfolio Examples`, with one card per example. Each card carries a video
-player, the example title and a one-line blurb.
+player, the example title and a one-line blurb. The cards sit in a grid that starts each
+card at its own height, so a card with a taller frame does not leave a gap under its
+text.
 
 The cards are rendered from `content/examples/`, one file per example. The default mode
 is click to play: the poster is shown with the Video.js control bar and the visitor
@@ -378,8 +382,9 @@ through `safeHTML` and is author-controlled.
 
 **Examples** — `content/examples/<slug>.md`, one file per example. Front matter carries
 `title`, `blurb`, `video` (the path of the video file), `poster` (the path of the poster
-image), an optional `mode` (`click`, `autoplay` or `hover`, default `click`) and an
-optional `captions` path. The files are not rendered as pages.
+image), an optional `mode` (`click`, `autoplay` or `hover`, default `click`), an optional
+`aspect` (the frame ratio, `"16:9"` by default) and an optional `captions` path. The
+files are not rendered as pages.
 
 **Skill search.** Each rendered card carries `data-search`, the lowercased concatenation of
 name, blurb and tag, so the filter compares one string instead of three.
@@ -622,8 +627,8 @@ Two details make that work:
 ### 9.9 Video players
 
 One component, `layouts/partials/video-player.html`, renders every player on the site.
-It takes a dict: `src`, `poster`, `mode`, `muted`, `controls`, `loop`, `captions`,
-`label` and `class`. `layouts/shortcodes/video.html` is the markdown front door to the
+It takes a dict: `src`, `poster`, `mode`, `aspect`, `muted`, `controls`, `loop`,
+`captions`, `label` and `class`. `layouts/shortcodes/video.html` is the markdown front door to the
 same partial.
 
 The component renders a native `<video>` element carrying `data-video`, the mode and the
@@ -637,6 +642,12 @@ muted and loop flags. `assets/js/app.js` finds those elements and drives them:
 - **Without Video.js**, the same behaviour is applied to the plain element: click mode
   keeps the native controls, autoplay mode mutes and plays, hover mode plays on
   `mouseenter` and pauses on `mouseleave`.
+
+**The frame follows the ratio.** The `aspect` key sets the shape of the frame, `"16:9"`
+by default, and it is passed to Video.js as its `aspectRatio` option. The component also
+carries the ratio as a number in `data-video-ratio`, which the fallback path puts on the
+plain video element as a CSS `aspect-ratio`, so the frame has the same shape whether or
+not the library loaded. The video is letterboxed inside the frame.
 
 Autoplay only works muted, so autoplay and hover modes are muted and looping by default.
 Hover mode also plays on `focusin` and pauses on `focusout`, so the keyboard reaches the

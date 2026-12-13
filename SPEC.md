@@ -217,8 +217,14 @@ the panel background with a `--dim` top rule, acid for the played progress and t
 level, `--smoke` for the time readout set in the display face like the other numerals on
 the page, square corners throughout, and the round knob Video.js draws at the end of the
 progress bar dropped in favour of the acid fill. The play button is an acid square with
-the glyph in the background colour, and the control bar stays visible instead of fading
-out on idle.
+the glyph in the background colour, and it stays acid in every state, hover and focus
+included, so the pointer over it never changes it. The control bar stays visible instead
+of fading out on idle.
+
+Video.js renders the time tooltip twice, once inside the played range and once in the
+cursor readout, and on hover both appear at once. The range copy is dropped and the
+cursor copy is themed: the panel background, a `--dim` border, `--bone` text in the
+display face, square corners.
 
 The rules are scoped `.vp .video-js .vjs-*` rather than `.vp .vjs-*`: the vendor
 stylesheet loads after the site stylesheet, so the extra class is what keeps the site

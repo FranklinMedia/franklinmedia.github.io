@@ -165,10 +165,18 @@ html.mn-open,html.mn-open body{overflow:hidden}
 .vp .video-js .vjs-tech{object-fit:contain;background:var(--bg)}
 .vp .video-js .vjs-poster{background-size:contain;background-color:var(--bg)}
 
-/* the big play button: an acid square with the play glyph in the background colour */
+/* the big play button: an acid square with the play glyph in the background
+   colour, and acid in every state, hover and focus included */
 .vp .video-js .vjs-big-play-button{border-radius:0;background:var(--acid);color:var(--bg);border:0;width:84px;height:84px;line-height:84px;font-size:36px;margin-top:-42px;margin-left:-42px;transition:background .3s var(--ease)}
-.vp .video-js .vjs-big-play-button:hover{background:var(--bone)}
+.vp .video-js .vjs-big-play-button:hover,.vp .video-js .vjs-big-play-button:focus,.vp .video-js .vjs-big-play-button:active{background:var(--acid);color:var(--bg)}
 .vp .video-js .vjs-big-play-button .vjs-icon-placeholder:before{line-height:84px}
+
+/* the time tooltip
+   Video.js renders it twice: one inside the played range and one in the
+   cursor readout, and on hover both show at once. The range copy is dropped
+   and the cursor one is themed to the site. */
+.vp .video-js .vjs-play-progress .vjs-time-tooltip{display:none}
+.vp .video-js .vjs-mouse-display .vjs-time-tooltip{background:var(--panel);color:var(--bone);border:1px solid var(--dim);border-radius:0;font-family:var(--d);font-weight:800;font-size:15px;padding:4px 8px}
 
 /* the control bar, always on: it carries the time readout and the pause control */
 .vp .video-js .vjs-control-bar{display:flex;background:var(--panel);border-top:1px solid var(--dim);height:3em;font-size:12px;align-items:center}

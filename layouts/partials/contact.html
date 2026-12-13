@@ -1,6 +1,6 @@
 {{ $section := site.GetPage "/sections/contact" }}
 <section class="contact pad" id="contact">
-  <div class="kick rv"><i></i><b>05</b> {{ $section.Params.kicker }}</div>
+  <div class="kick rv"><i></i><b>{{ printf "%02d" .n }}</b> {{ $section.Params.kicker }}</div>
   <h2 class="disp">{{ $section.Params.heading | safeHTML }}</h2>
   <div class="crow">
     <p class="rv">{{ $section.Params.availability }}</p>

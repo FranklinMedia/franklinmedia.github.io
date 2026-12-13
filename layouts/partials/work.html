@@ -4,7 +4,7 @@
 <section class="work" id="work">
   <div class="work-head pad">
     <div>
-      <div class="kick rv" style="margin-bottom:20px"><i></i><b>03</b> {{ $section.Params.kicker }}</div>
+      <div class="kick rv" style="margin-bottom:20px"><i></i><b>{{ printf "%02d" .n }}</b> {{ $section.Params.kicker }}</div>
       <h2 class="disp rv">{{ $section.Params.heading | safeHTML }}</h2>
     </div>
     <div class="prog rv"><b id="pi">01</b> / <span id="pt-n">{{ printf "%02d" $count }}</span></div>

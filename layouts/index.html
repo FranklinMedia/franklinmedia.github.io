@@ -9,11 +9,11 @@
 {{ partial "mnav.html" . }}
 <main id="content">
 {{ partial "hero.html" . }}
-{{ partial "about.html" . }}
-{{ partial "skills.html" . }}
-{{ partial "work.html" . }}
-{{ partial "process.html" . }}
-{{ partial "contact.html" . }}
+
+{{- $sections := slice "about" "examples" "skills" "work" "process" "contact" }}
+{{- range $i, $name := $sections }}
+{{ partial (printf "%s.html" $name) (dict "n" (add $i 1)) }}
+{{- end }}
 </main>
 <div class="cur" id="cur" aria-hidden="true"></div>
 {{ partial "scripts.html" . }}

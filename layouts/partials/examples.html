@@ -1,8 +1,25 @@
-{{ $example := site.GetPage "/sections/examples" }}
-<section class="statement pad" id="example">
-  <div class="kick rv"><i></i><b>{{ printf "%02d" .n }}</b> {{ $example.Params.kicker }}</div>
-  <p class="say" id="say">{{ $example.Params.statement }}</p>
-  <div class="pr-text rv" style="margin-top:clamp(40px,5vw,80px)">
-    {{ $example.Content }}
+{{ $section := site.GetPage "/sections/examples" }}
+{{ $examples := where site.RegularPages "Section" "examples" }}
+<section class="ex-sec pad" id="examples">
+  <div class="kick rv"><i></i><b>{{ printf "%02d" .n }}</b> {{ $section.Params.kicker }}</div>
+  <h2 class="disp rv">{{ $section.Params.heading | safeHTML }}</h2>
+  {{- with $section.Params.statement }}
+  <p class="ex-lead rv">{{ . }}</p>
+  {{- end }}
+  <div class="ex-grid">
+    {{- range $examples }}
+    <article class="ex rv">
+      {{ partial "video-player.html" (dict
+          "src" .Params.video
+          "poster" .Params.poster
+          "mode" (.Params.mode | default "click")
+          "captions" .Params.captions
+          "label" .Title) }}
+      <h3 class="ex-t">{{ .Title }}</h3>
+      {{- with .Params.blurb }}
+      <p class="ex-b">{{ . }}</p>
+      {{- end }}
+    </article>
+    {{- end }}
   </div>
 </section>

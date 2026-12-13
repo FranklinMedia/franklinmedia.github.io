@@ -5,5 +5,11 @@
 <script defer src="{{ $st.RelPermalink }}" integrity="{{ $st.Data.Integrity }}" crossorigin="anonymous"></script>
 {{ $lenis := resources.Get "vendor/js/lenis.min.js" | fingerprint }}
 <script defer src="{{ $lenis.RelPermalink }}" integrity="{{ $lenis.Data.Integrity }}" crossorigin="anonymous"></script>
+{{- /* Video.js is only fetched when the page actually holds a player: the
+       video player partial flags the page when it renders one. */ -}}
+{{- if page.Store.Get "hasVideo" }}
+{{ $vjs := resources.Get "vendor/js/video.min.js" | fingerprint }}
+<script defer src="{{ $vjs.RelPermalink }}" integrity="{{ $vjs.Data.Integrity }}" crossorigin="anonymous"></script>
+{{- end }}
 {{ $js := resources.Get "js/app.js" | minify | fingerprint }}
 <script defer src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}" crossorigin="anonymous"></script>

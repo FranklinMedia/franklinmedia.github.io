@@ -1,0 +1,36 @@
+{{- /* Video player component.
+
+     Context (a dict):
+       src       path to the video file (required)
+       poster    path to the poster image (optional)
+       mode      click | autoplay | hover (default click)
+       muted     override the mode's default muting
+       controls  override the mode's default controls
+       loop      override the mode's default looping
+       captions  path to a .vtt captions file (optional)
+       label     accessible name for the video (optional)
+       class     extra classes for the wrapper (optional)
+
+     The mode is chosen per instance, so one component covers click to play,
+     autoplay and play on hover. The behaviour lives in assets/js/app.js: with
+     Video.js loaded it drives a Video.js player, without it the same behaviour
+     is applied to the plain video element, so the page still works when the
+     library fails to load. */ -}}
+{{- $src := .src -}}
+{{- $mode := .mode | default "click" -}}
+{{- $muted := or (eq $mode "autoplay") (eq $mode "hover") -}}
+{{- $controls := eq $mode "click" -}}
+{{- $loop := or (eq $mode "autoplay") (eq $mode "hover") -}}
+{{- if isset . "muted" }}{{ $muted = .muted }}{{ end -}}
+{{- if isset . "controls" }}{{ $controls = .controls }}{{ end -}}
+{{- if isset . "loop" }}{{ $loop = .loop }}{{ end -}}
+{{- page.Store.Set "hasVideo" true -}}
+<figure class="vp vp--{{ $mode }}{{ with .class }} {{ . }}{{ end }}" data-video data-video-mode="{{ $mode }}" data-video-muted="{{ $muted }}" data-video-loop="{{ $loop }}">
+  <video class="video-js vjs-big-play-centered" preload="metadata" playsinline{{ with .poster }} poster="{{ . }}"{{ end }} controls aria-label="{{ with .label }}{{ . }}{{ else }}Video{{ end }}">
+    <source src="{{ $src }}" type="video/mp4">
+    {{- with .captions }}
+    <track kind="captions" src="{{ . }}" srclang="en" label="English" default>
+    {{- end }}
+    <p class="vp-note">This video cannot be played in your browser. <a href="{{ $src }}">Download the file</a>.</p>
+  </video>
+</figure>

@@ -11,4 +11,23 @@ keywords:
   - React
   - agent harnesses
   - Langfuse
+sections:
+  - id: about
+    title: About
+    nav: false
+  - id: skills
+    title: Skills
+    nav: true
+  - id: work
+    title: Work
+    nav: true
+  - id: examples
+    title: Examples
+    nav: true
+  - id: process
+    title: Process
+    nav: true
+  - id: contact
+    title: Contact
+    nav: true
 ---

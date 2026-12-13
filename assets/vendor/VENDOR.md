@@ -10,10 +10,24 @@ origin at runtime.
 | `gsap.min.js` | GSAP core | 3.12.5 | `https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js` |
 | `ScrollTrigger.min.js` | GSAP ScrollTrigger plugin | 3.12.5 | `https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js` |
 | `lenis.min.js` | Lenis | 1.1.13 | `https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js` |
+| `video.min.js` | Video.js | 8.23.4 | `https://cdn.jsdelivr.net/npm/video.js@8.23.4/dist/video.min.js` |
 
-All three are the UMD builds and register the globals `gsap`, `ScrollTrigger` and
+The first three are the UMD builds and register the globals `gsap`, `ScrollTrigger` and
 `Lenis`. GSAP and ScrollTrigger are covered by the
 [GSAP Standard License](https://gsap.com/standard-license); Lenis is MIT licensed.
+Video.js is the UMD build and registers the global `videojs`; it is Apache 2.0 licensed.
+It is fetched only on pages that hold a video player: the player partial flags the page
+and `layouts/partials/scripts.html` includes the script only then.
+
+## Stylesheets (`assets/vendor/css/`)
+
+| File | Library | Version | Source |
+|---|---|---|---|
+| `video-js.css` | Video.js control bar styles | 8.23.4 | `https://cdn.jsdelivr.net/npm/video.js@8.23.4/dist/video-js.css` |
+
+The Video.js stylesheet carries its icon font inline as a base64 data URI, so the control
+bar needs no font request and no separate font file. It is loaded without blocking render
+and the site stylesheet overrides its colours and corners.
 
 Update a library by replacing the file, then bumping the version in `SPEC.md`.
 

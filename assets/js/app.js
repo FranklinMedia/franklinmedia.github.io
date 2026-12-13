@@ -349,6 +349,52 @@
     });
   }
 
+  /* ---------- video players ----------
+     One component, three modes. Video.js draws the player when the library
+     loaded; without it the same behaviour is applied to the plain video
+     element, so the page still plays the video when the library fails.
+     Reduced motion suppresses the modes that move on their own: autoplay and
+     play on hover fall back to click to play. */
+  document.querySelectorAll('[data-video]').forEach(el => {
+    const requested = el.dataset.videoMode || 'click';
+    const mode = (REDUCE && requested !== 'click') ? 'click' : requested;
+    const video = el.querySelector('video');
+    if (!video) return;
+    const muted = el.dataset.videoMuted === 'true';
+    const loop = el.dataset.videoLoop === 'true';
+    let player = null;
+    const play = () => {
+      const p = player ? player.play() : video.play();
+      if (p && p.catch) p.catch(() => {});
+    };
+    const pause = () => { player ? player.pause() : video.pause(); };
+
+    if (window.videojs){
+      player = window.videojs(video, {
+        fluid: true,
+        controls: mode === 'click',
+        autoplay: false,
+        muted: muted,
+        loop: loop,
+        preload: 'metadata'
+      });
+      // Video.js draws its own control bar; the native one would show through.
+      video.removeAttribute('controls');
+    }
+
+    if (mode === 'autoplay'){
+      if (player) player.muted(true); else video.muted = true;
+      play();
+    }
+
+    if (mode === 'hover'){
+      el.addEventListener('mouseenter', play);
+      el.addEventListener('mouseleave', pause);
+      el.addEventListener('focusin', play);
+      el.addEventListener('focusout', pause);
+    }
+  });
+
   renderFilters();
   renderSkills();
 })();

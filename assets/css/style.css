@@ -145,6 +145,28 @@ html.mn-open,html.mn-open body{overflow:hidden}
   .card:hover .rs span{background:rgba(9,9,10,.1)}
 }
 
+/* examples section */
+.ex-sec{padding-top:clamp(90px,11vw,170px)}
+.ex-sec .kick{margin-bottom:40px}
+.ex-sec h2{font-size:clamp(48px,7vw,112px)}
+.ex-lead{color:var(--smoke);font-size:18px;max-width:60ch;margin-top:24px}
+.ex-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px;margin-top:clamp(32px,4vw,56px)}
+.ex{background:var(--panel);padding:14px;display:flex;flex-direction:column}
+.ex-t{font-family:var(--d);font-weight:800;text-transform:uppercase;font-size:26px;line-height:1;margin:20px 0 8px;padding:0 8px}
+.ex-b{color:var(--smoke);font-size:15px;padding:0 8px 10px}
+
+/* video player
+   The wrapper is the player container, the Video.js control bar is restyled
+   to the site palette: square corners, acid progress. */
+.vp{margin:0;background:#000;position:relative;overflow:hidden}
+.vp .video-js{width:100%;display:block}
+.vp .vjs-tech{object-fit:cover}
+.vp .vjs-big-play-button{border-radius:0;background:var(--acid);color:var(--bg);border:0}
+.vp .vjs-control-bar{background:rgba(9,9,10,.85)}
+.vp .vjs-play-progress,.vp .vjs-volume-level{background:var(--acid)}
+.vp .vjs-slider{background:rgba(236,234,228,.25)}
+.vp-note{color:var(--smoke);padding:16px;font-size:15px}
+
 /* process */
 .process{padding-top:clamp(90px,11vw,170px)}
 .process .kick{margin-bottom:48px}

@@ -241,7 +241,9 @@ be outranked on specificity alone:
   that outranks the theme's `display:none` on specificity.
 
 The controls keep the vendor's own width and height. The mute control holds the volume
-slider, and forcing a width on it throws the speaker out of centre.
+slider, and forcing a width on it throws the speaker out of centre. The volume panel is
+left transparent for the same reason: Video.js uses it as the wrapper around the mute
+button, so any background on it draws a box around the speaker.
 
 ### 6.4 Motion
 

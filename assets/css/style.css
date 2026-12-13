@@ -202,7 +202,6 @@ html.mn-open,html.mn-open body{overflow:hidden}
 .vp .video-js .vjs-slider{background:rgba(236,234,228,.18);border-radius:0}
 .vp .video-js .vjs-volume-level{background:var(--acid);border-radius:0}
 .vp .video-js .vjs-volume-level:before{display:none}
-.vp .video-js .vjs-volume-panel{background:var(--panel);border:1px solid var(--dim);border-radius:0}
 
 /* the time readout, in the display face like the other numerals on the site */
 .vp .video-js .vjs-time-control{font-family:var(--d);font-weight:800;font-size:17px;color:var(--smoke);line-height:3em;padding:0 2px}

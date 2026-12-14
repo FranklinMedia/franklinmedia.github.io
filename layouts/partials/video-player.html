@@ -31,11 +31,11 @@
 {{- $ratio := printf "%.4f" (float (printf "%v" (partial "aspect-ratio.html" (dict "aspect" $aspect)))) -}}
 {{- page.Store.Set "hasVideo" true -}}
 <figure class="vp vp--{{ $mode }}{{ with .class }} {{ . }}{{ end }}" style="--vp-ratio:{{ $ratio }}" data-video data-video-mode="{{ $mode }}" data-video-muted="{{ $muted }}" data-video-loop="{{ $loop }}" data-video-aspect="{{ $aspect }}" data-video-ratio="{{ $ratio }}">
-  <video class="video-js vjs-big-play-centered" preload="metadata" playsinline{{ with .poster }} poster="{{ . }}"{{ end }} controls aria-label="{{ with .label }}{{ . }}{{ else }}Video{{ end }}">
+  <video class="video-js vjs-big-play-centered" preload="metadata" playsinline{{ with .poster }} poster="{{ . }}"{{ end }} controls aria-label="{{ with .label }}{{ . }}{{ else }}{{ T "video.label" }}{{ end }}">
     <source src="{{ $src }}" type="video/mp4">
     {{- with .captions }}
-    <track kind="captions" src="{{ . }}" srclang="en" label="English" default>
+    <track kind="captions" src="{{ . }}" srclang="{{ site.Language.LanguageCode }}" label="{{ T "video.captions" }}" default>
     {{- end }}
-    <p class="vp-note">This video cannot be played in your browser. <a href="{{ $src }}">Download the file</a>.</p>
+    <p class="vp-note">{{ T "video.fallback" }} <a href="{{ $src }}">{{ T "video.download" }}</a>.</p>
   </video>
 </figure>

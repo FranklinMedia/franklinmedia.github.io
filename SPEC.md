@@ -15,7 +15,8 @@ reason is recorded so a later change does not reintroduce the problem.
 ## 1. Purpose
 
 Present an AI engineer's capability to prospective clients and recruiters in one page, in
-under a minute of reading, without requiring a runtime server.
+under a minute of reading, without requiring a runtime server. The page is published in
+English and Thai, and a visitor is sent to the language their browser asked for.
 
 Three audiences, in priority order:
 
@@ -28,7 +29,8 @@ Three audiences, in priority order:
 ## 2. Scope
 
 **In scope.** One page containing: hero, about statement, skill inventory with filtering,
-selected engagements, portfolio examples with video, working method, contact.
+selected engagements, portfolio examples with video, working method, contact. The page is
+published in two languages, English and Thai, each a complete page with its own content.
 
 **Out of scope.** No blog, no CMS, no analytics, no contact form, no CV download, no second
 page, no framework runtime, no video hosting or transcoding pipeline. GitHub is the single
@@ -42,11 +44,13 @@ for the content, not for routing.
 
 | # | Constraint | Reason |
 |---|---|---|
-| C1 | One Hugo build produces the site; CSS and JS are separate fingerprinted assets | The content lives in `content/` and the markup in `layouts/`, so a template and a copy edit are different jobs |
+| C1 | One Hugo build produces the site in both languages; CSS and JS are separate fingerprinted assets | The content lives in `content/` and the markup in `layouts/`, so a template and a copy edit are different jobs |
 | C2 | No framework runtime | React/Vue would add a hydration cost for a page with no shared state; Hugo renders static HTML and ships no runtime |
 | C3 | Third-party JS is vendored into the repository and optional, never required | Site must be fully readable and navigable when the library scripts fail to load, and no third-party CDN is contacted at runtime. Video.js is the fourth vendored library and follows the same rule: the player degrades to a plain `<video>` |
 | C4 | Fonts are self-hosted and are the only render-blocking asset | Prevents flash of unstyled fallback and removes the last third-party request |
-| C5 | Single page, hash-anchored navigation | No routing needed for six sections |
+| C5 | Single page per language, hash-anchored navigation | No routing needed for six sections |
+| C9 | A language is chosen by the browser, never by a server | GitHub Pages serves static files and cannot read `Accept-Language` per request, so the root of the site is a detection page that reads `navigator.languages` in the client |
+| C10 | Every page exists in every language | Hugo has no content fallback: a page missing from a language is missing from that language's site, so a translation is a file beside its English original |
 | C6 | Deployed by GitHub Actions from this repository | The live domain is served from `FranklinMedia/franklinmedia.github.io`, which now holds the Hugo source |
 | C7 | Works with `prefers-reduced-motion: reduce` | Motion is decorative; nothing is communicated by it |
 | C8 | No `node_modules`, no lockfile | The toolchain is one static Hugo binary |
@@ -59,11 +63,14 @@ Source layout of the repository:
 |---|---|
 | `hugo.toml` | Site configuration: base URL, params, markup and build settings |
 | `content/_index.md` | Home page front matter: title, description, keywords, and the section list |
+| `content/*.th.md` | The Thai translation of every content file, beside its English original |
+| `i18n/en.toml`, `i18n/th.toml` | The interface strings for each language |
 | `content/sections/*.md` | One file per section: hero, about, skills, work, examples, process, contact |
 | `content/skills/*.md` | One file per skill: 24 files, front matter carries name, group, tag, blurb |
 | `content/engagements/*.md` | One file per engagement: 6 files, front matter carries type, period, description, tags |
 | `content/examples/*.md` | One file per example: front matter carries title, blurb, video, poster, mode |
-| `layouts/index.html` | The single page: composes the section partials from the section list |
+| `layouts/index.html` | The page: composes the section partials from the section list |
+| `layouts/alias.html` | The site root: the language chooser |
 | `layouts/partials/*.html` | One partial per section plus `head.html` and `scripts.html` |
 | `layouts/partials/video-player.html` | The video player component, one partial for every player |
 | `layouts/partials/aspect-ratio.html` | The numeric ratio for an aspect string, `16:9` or a number |
@@ -106,6 +113,7 @@ content/ + layouts/  (Hugo build)
 ├── content/skills/*.md      24 skills
 ├── content/engagements/*.md 6 engagements
 ├── content/examples/*.md    portfolio examples
+├── content/*.th.md          the Thai translation of each of the above
 └── layouts/
     ├── index.html           the page
     ├── partials/head.html   meta, Open Graph, fonts, stylesheet, boot script
@@ -166,6 +174,21 @@ section index to the partial; `layouts/partials/nav.html` and `layouts/partials/
 read the same list for the header nav and the mobile index. The page body, the desktop nav
 and the mobile index therefore cannot drift apart, and the counter in each section's kick
 line is the position in that list.
+
+**Languages.** The site is published twice: English at `/en/` and Thai at `/th/`, each with
+its own home page, its own content and its own copy of the assets. The translations live
+beside their English originals and carry the language key in the file name, so
+`content/sections/about.md` and `content/sections/about.th.md` are one page in two
+languages and share a logical path. Hugo has no content fallback, so a page that is not
+translated is simply absent from that language's site.
+
+**The language chooser.** The root of the site is not a page of the site: it is a static
+chooser that reads `navigator.languages` and sends the visitor to `/th/` when the browser
+asked for Thai and to `/en/` otherwise. GitHub Pages cannot read the `Accept-Language`
+header per request, so this is the client-side equivalent of the same signal. The chooser
+carries a one-second meta refresh to the English page so that a visitor without scripting,
+and any crawler that follows it, still reaches the content. It is `noindex`, and each
+language page declares the other with `hreflang`.
 
 **Script loading.** All four scripts in `layouts/partials/scripts.html` carry `defer`.
 `defer` preserves document order for execution, so GSAP, ScrollTrigger and Lenis still run
@@ -375,7 +398,8 @@ declaration of the page order: the page body, the header nav and the mobile inde
 all rendered from it, and the counter in each section's kick line is the position in
 the list.
 
-**Sections** — `content/sections/<name>.md`, 7 files. Front matter carries the structured
+**Sections** — `content/sections/<name>.md`, 7 files, each with a `.th.md` translation
+beside it. Front matter carries the structured
 copy for that section — the hero lead, the about statement, chips, stats, the process
 steps, the manifesto — and the body holds the prose paragraphs that are wrapped by an
 element able to carry the `.rv` reveal class.
@@ -390,6 +414,12 @@ through `safeHTML` and is author-controlled.
 image), an optional `mode` (`click`, `autoplay` or `hover`, default `click`), an optional
 `aspect` (the frame ratio, `"16:9"` by default) and an optional `captions` path. The
 files are not rendered as pages.
+
+**Translations** — a content file carries its language in the file name: `about.md` is
+English, `about.th.md` is Thai. The logical path is the same for both, so the templates
+that look a page up by path (`site.GetPage "/sections/about"`) find the version for the
+language being built. The interface strings live in `i18n/<lang>.toml` and are read with
+`T`; the copy that carries the argument lives in the content.
 
 **Skill search.** Each rendered card carries `data-search`, the lowercased concatenation of
 name, blurb and tag, so the filter compares one string instead of three.
@@ -629,6 +659,18 @@ Two details make that work:
   counts, and the script only moves `aria-pressed` to the active category. Rebuilding
   them would throw away the server-computed counts.
 
+### 9.8a The language chooser
+
+The root of the site is a chooser, not a page of the site. It reads `navigator.languages`,
+takes the first two letters of each entry, and sends the visitor to `/th/` when Thai is
+among them and to `/en/` otherwise. It carries the `hreflang` links for both languages and
+a one-second meta refresh to the English page, so a visitor without scripting still gets
+the content. The detection runs before the page paints, so a Thai visitor never sees the
+English page.
+
+Every language page carries a switcher in the header and in the mobile menu, linking to
+the other language's home page with `hreflang` and `lang` on the link.
+
 ### 9.9 Video players
 
 One component, `layouts/partials/video-player.html`, renders every player on the site.
@@ -683,6 +725,7 @@ only then. It is deferred, so it never blocks parsing.
 | Selection | `--acid` background with `--bg` text |
 | Video | A player is a native `<video>` with an `aria-label`; the fallback text inside the element links to the file |
 | Moving video | Autoplay and hover modes are muted, and reduced motion turns both into click to play. The control bar is always visible, so a moving clip can be paused |
+| Language | The switcher link carries `hreflang` and `lang`; the pages carry `lang` on `<html>` |
 | Text contrast | `--bone` on `--bg` is 16.5:1; `--smoke` on `--bg` is 5.9:1; `--bone` on `--panel` is 15.3:1; `--smoke` on `--panel` is 5.4:1. All four text pairs pass AA at body size. This covers text only — the non-text contrast of control borders is a separate criterion and is not fully met; see section 16 |
 
 ## 11. Responsive rules
@@ -718,6 +761,9 @@ breakpoint change rather than left active.
   inline as a data URI, so the control bar costs no font request.
 - Players use `preload="metadata"`, so the browser does not pull the whole video before
   the visitor asks for it.
+- The static files are published once per language, so the site root holds a copy of each
+  of them as well as `/en/` and `/th/`. The example video is a placeholder and is the
+  largest of them; a real media set should be sized with that in mind.
 
 ## 13. SEO and social
 
@@ -882,6 +928,12 @@ from the DOM.
 
 ### Deployment gaps
 
+- **The English URL moves.** The site root used to serve the English page. It now serves
+  the language chooser and the English page lives at `/en/`. The chooser redirects every
+  visitor, and the `hreflang` links point at both, but search engines will treat `/` and
+  `/en/` as two URLs until they re-index. The old URL is not a 301 to `/en/`, because the
+  root has to stay the chooser for the Thai detection to work.
+
 - **The social card depends on an absolute URL** and is a 404 on any host other than
   `franklinmedia.io` unless `og.png` is served from that domain's root.
 
@@ -915,6 +967,9 @@ from the DOM.
 - **Keep the section list in `content/_index.md`.** The page body, the header nav and the
   mobile index are rendered from it. Adding a section means adding one entry there and
   one partial; the counters follow.
+- **Never let a language lose a page.** Hugo does not fall back to another language, so
+  every content file needs its `.th.md` translation beside it. A missing translation is a
+  hole in the Thai site, not an English section in it.
 - **Keep the content in `content/`.** Templates hold scaffolding only: copy lives in
   `content/sections/`, `content/skills/`, `content/engagements/` and `content/examples/`,
   and every edit to it is a front matter or body edit, never a template edit.

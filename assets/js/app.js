@@ -56,7 +56,7 @@
   const mtog = $('mtog'), mnav = $('mnav');
   const setMenu = open => {
     mtog.setAttribute('aria-expanded', String(open));
-    mtog.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    mtog.setAttribute('aria-label', open ? mtog.dataset.labelClose : mtog.dataset.labelOpen);
     document.documentElement.classList.toggle('mn-open', open);
     // Lenis keeps scrolling the page behind the overlay unless it is stopped.
     if (window.__lenis) window.__lenis[open ? 'stop' : 'start']();
@@ -344,7 +344,7 @@
       requestAnimationFrame(loop);
     })();
     document.querySelectorAll('.card').forEach(c => {
-      c.addEventListener('mouseenter', () => { cur.classList.add('big'); cur.textContent = 'Read'; });
+      c.addEventListener('mouseenter', () => { cur.classList.add('big'); cur.textContent = cur.dataset.label; });
       c.addEventListener('mouseleave', () => { cur.classList.remove('big'); cur.textContent = ''; });
     });
   }

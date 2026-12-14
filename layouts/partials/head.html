@@ -13,13 +13,22 @@
 <meta property="og:image:width" content="{{ site.Params.imageWidth }}">
 <meta property="og:image:height" content="{{ site.Params.imageHeight }}">
 <meta property="og:image:alt" content="{{ .Title }}">
-<meta property="og:locale" content="en_GB">
+<meta property="og:locale" content="{{ site.Language.Locale | replaceRE "-" "_" }}">
+{{- range .Translations }}
+<meta property="og:locale:alternate" content="{{ .Language.Locale | replaceRE "-" "_" }}">
+{{- end }}
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{{ .Title }}">
 <meta name="twitter:description" content="{{ site.Params.ogDescription }}">
 <meta name="twitter:image" content="{{ site.Params.image | absURL }}">
 <meta name="twitter:image:alt" content="{{ .Title }}">
 <link rel="canonical" href="{{ .Permalink }}">
+{{- range .Translations }}
+<link rel="alternate" hreflang="{{ .Language.Locale }}" href="{{ .Permalink }}">
+{{- end }}
+{{- with index hugo.Sites 0 }}
+<link rel="alternate" hreflang="x-default" href="{{ .Home.Permalink }}">
+{{- end }}
 <meta name="theme-color" content="{{ site.Params.themeColor }}">
 <link rel="icon" href="{{ "favicon.svg" | relURL }}" type="image/svg+xml">
 <link rel="icon" href="{{ "favicon-32.png" | relURL }}" sizes="32x32" type="image/png">

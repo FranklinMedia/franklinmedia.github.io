@@ -4,6 +4,35 @@ title = "Daniel Franklin — AI Systems & Full-Stack Engineer"
 enableRobotsTXT = true
 disableKinds = ["RSS", "taxonomy", "term"]
 
+# Two languages. English is the default and lives at /en/, Thai at /th/.
+# The root of the site is a static detection page that sends the browser to
+# the language it asked for, so nothing here depends on a request header:
+# GitHub Pages cannot read one per request.
+#
+# The translations live beside the English originals and carry the language
+# key in the file name: content/sections/about.md and
+# content/sections/about.th.md are the same page in two languages.
+defaultContentLanguage = "en"
+defaultContentLanguageInSubdir = true
+
+[languages]
+  [languages.en]
+    locale = "en-GB"
+    label = "English"
+    weight = 1
+    title = "Daniel Franklin — AI Systems & Full-Stack Engineer"
+    [languages.en.params]
+      description = "Daniel Franklin designs, trains, and deploys production-grade AI systems on a 20+ year C#, .NET and React foundation."
+      ogDescription = "Production-grade AI systems — fine-tuning, agent harnesses, evaluation and observability — on a 20+ year C#, .NET and React foundation."
+  [languages.th]
+    locale = "th"
+    label = "ไทย"
+    weight = 2
+    title = "ดาเนียล แฟรงคลิน — วิศวกรรม AI และ Full-Stack"
+    [languages.th.params]
+      description = "ดาเนียล แฟรงคลิน ออกแบบ ฝึก และใช้งานระบบ AI ระดับโปรดักชัน ด้วยประสบการณ์ C#, .NET และ React กว่า 20 ปี"
+      ogDescription = "ระบบ AI ระดับโปรดักชัน — Fine-tuning, Agent Harness, การประเมินผล และ Observability — ด้วยประสบการณ์ C#, .NET และ React กว่า 20 ปี"
+
 [params]
   author = "Daniel Franklin"
   description = "Daniel Franklin designs, trains, and deploys production-grade AI systems on a 20+ year C#, .NET and React foundation."

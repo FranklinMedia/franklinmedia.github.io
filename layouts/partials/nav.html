@@ -7,5 +7,8 @@
     {{- end }}
     {{- end }}
   </ul>
-  <button class="mtog" id="mtog" type="button" aria-expanded="false" aria-controls="mnav" aria-label="Open menu"><span class="sq" aria-hidden="true"></span><span class="lb" aria-hidden="true"><span>Menu</span><span>Close</span></span></button>
+  {{- with .Translations }}
+  <a class="lang" href="{{ (index . 0).Permalink }}" hreflang="{{ (index . 0).Language.Locale }}" lang="{{ (index . 0).Language.Locale }}">{{ (index . 0).Language.Label }}</a>
+  {{- end }}
+  <button class="mtog" id="mtog" type="button" aria-expanded="false" aria-controls="mnav" aria-label="{{ T "menu.open" }}" data-label-open="{{ T "menu.open" }}" data-label-close="{{ T "menu.close" }}"><span class="sq" aria-hidden="true"></span><span class="lb" aria-hidden="true"><span>Menu</span><span>Close</span></span></button>
 </header>

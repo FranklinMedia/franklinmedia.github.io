@@ -38,6 +38,11 @@ One page containing:
 The full page is readable and navigable with the library scripts blocked and with reduced
 motion requested. How each capability is built is specified in `architecture`.
 
+The page is published in English and Thai. A visitor lands on the language their browser
+asked for: the site root reads the browser's languages and sends them to the English or
+the Thai page, and both pages carry a switcher to the other. Both languages carry the
+full page, not a partial translation.
+
 ## Non-goals
 
 No blog, no CMS, no analytics, no contact form, no CV download, no second page, no build

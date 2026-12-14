@@ -1,5 +1,5 @@
 <div class="mnav" id="mnav" role="dialog" aria-modal="true" aria-label="Menu" hidden>
-  <p class="mn-k"><span><i></i>Index</span><span>{{ site.Title }}</span></p>
+  <p class="mn-k"><span><i></i>{{ T "menu.label" }}</span><span>{{ site.Title }}</span></p>
   <nav aria-label="Menu">
     <ol class="mn-l">
       {{- range $i, $s := site.Home.Params.sections }}
@@ -10,5 +10,8 @@
   <div class="mn-f">
     <a class="m" href="{{ site.Params.github }}" target="_blank" rel="noopener">{{ site.Params.githubLabel }}</a>
     <span class="so"><a href="{{ site.Params.github }}" target="_blank" rel="noopener">GitHub ↗</a></span>
+    {{- with .Translations }}
+    <span class="lang-wrap"><a class="lang" href="{{ (index . 0).Permalink }}" hreflang="{{ (index . 0).Language.Locale }}" lang="{{ (index . 0).Language.Locale }}">{{ (index . 0).Language.Label }}</a></span>
+    {{- end }}
   </div>
 </div>

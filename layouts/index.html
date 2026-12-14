@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" class="no-js">
+<html lang="{{ site.Language.Locale }}" class="no-js">
 <head>
 {{ partial "head.html" . }}
 </head>
@@ -14,7 +14,7 @@
 {{ partial (printf "%s.html" $s.id) (dict "n" (add $i 1)) }}
 {{- end }}
 </main>
-<div class="cur" id="cur" aria-hidden="true"></div>
+<div class="cur" id="cur" aria-hidden="true" data-label="{{ T "read.label" }}"></div>
 {{ partial "scripts.html" . }}
 </body>
 </html>

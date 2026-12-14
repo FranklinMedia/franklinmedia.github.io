@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react'
-import { useTranslation } from 'react-i18next'
 
 import { cn } from '@/lib/utils'
 
@@ -9,7 +8,6 @@ import { cn } from '@/lib/utils'
  * hover-capable pointer, and never when reduced motion is requested.
  */
 export function CustomCursor() {
-  const { t } = useTranslation()
   const ref = useRef<HTMLDivElement>(null)
   const [visible, setVisible] = useState(false)
   const [label, setLabel] = useState('')
@@ -43,6 +41,12 @@ export function CustomCursor() {
     const onOut = (event: PointerEvent) => {
       const target = (event.target as HTMLElement | null)?.closest<HTMLElement>('[data-cursor-label]')
       if (!target) return
+      // Moving between the children of the card also fires an out event, so
+      // the label only goes when the pointer leaves the card itself.
+      const related = (event.relatedTarget as HTMLElement | null)?.closest?.<HTMLElement>(
+        '[data-cursor-label]',
+      )
+      if (related === target) return
       setLabel('')
     }
 
@@ -76,7 +80,7 @@ export function CustomCursor() {
         label && 'h-[88px] w-[88px] bg-bg text-acid',
       )}
     >
-      {label || t('read.label')}
+      {label}
     </div>
   )
 }

@@ -156,6 +156,36 @@ const browser = await chromium.launch({
     JSON.stringify(emphasis),
   )
 
+  // The custom cursor: a plain dot until it is over an engagement card.
+  await page.evaluate(() => {
+    const element = document.querySelector('#work')
+    window.scrollTo({ top: window.scrollY + element.getBoundingClientRect().top, behavior: 'instant' })
+  })
+  await page.waitForTimeout(900)
+  const cursor = () =>
+    page.evaluate(() => {
+      const element = document.querySelector('div.pointer-events-none')
+      return { text: element.textContent.trim(), size: getComputedStyle(element).width }
+    })
+  await page.mouse.move(1300, 200)
+  await page.waitForTimeout(400)
+  const resting = await cursor()
+  check('the cursor shows no label at rest', resting.text === '', JSON.stringify(resting))
+
+  await page.locator('#work .card').first().hover()
+  await page.waitForTimeout(600)
+  const overCard = await cursor()
+  check(
+    'the cursor reads Read over an engagement card',
+    overCard.text === 'Read' && overCard.size === '88px',
+    JSON.stringify(overCard),
+  )
+
+  await page.mouse.move(1300, 200)
+  await page.waitForTimeout(600)
+  const leftCard = await cursor()
+  check('the cursor drops the label again', leftCard.text === '', JSON.stringify(leftCard))
+
   // The nav takes its solid backing on scroll.
   await page.evaluate(() => window.scrollTo(0, 600))
   await page.waitForTimeout(300)

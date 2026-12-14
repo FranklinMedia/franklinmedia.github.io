@@ -486,6 +486,15 @@ A 12px acid dot follows the pointer at lerp `0.18`, only on devices with a hover
 pointer and only when reduced motion is off. Over an engagement card it expands to 88px,
 inverts to the background colour and reads "Read". Hidden entirely on touch devices.
 
+**The label is empty until the pointer is over something.** The cursor renders the label
+it is given and nothing else, so it never carries a word on the page at rest. The label
+comes from the `data-cursor-label` attribute of the element under the pointer, and it is
+localised rather than hard-coded.
+
+**The label only goes when the pointer leaves the element.** Moving between the
+children of a card fires an out event as well, so the handler checks the element the
+pointer is moving to: if it is still inside the same card, the label stays.
+
 ### 9.8 Skills filtering
 
 The filter is React state: the category and the search query. The visible skills are
@@ -621,6 +630,8 @@ checks the behaviour. The checks that must pass before any change is considered 
 8. **Reduced motion.** Every reveal is visible and the track stacks.
 9. **The emphasised words.** The hero lead and the contact headline render their
    emphasised words in the acid accent.
+10. **The cursor.** It shows no label at rest, reads "Read" over an engagement card, and
+    drops the label again when the pointer leaves.
 
 A clean console matters as much as the counts: a hydration mismatch throws the
 prerendered markup away and re-renders the page in the browser, which is both a wasted
@@ -716,6 +727,7 @@ Every check in section 15 was run against the built site on 2026-12-14, at 1440x
 | Thai | `lang="th"`, 24 cards |
 | Mobile menu | The overlay opens, focus lands inside it, Escape closes it |
 | The emphasised words | The hero lead and the contact headline render their emphasised words in the acid accent |
+| The cursor | No label at rest, "Read" over an engagement card, no label again once the pointer leaves |
 | Reduced motion | Every reveal visible, the track stacks |
 
 The hydration was fixed in two rounds. The router wraps its matches in a Suspense boundary

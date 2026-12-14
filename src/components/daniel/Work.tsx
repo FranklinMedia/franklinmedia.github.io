@@ -1,4 +1,5 @@
 import { useRef } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { SectionKick } from '@/components/daniel/SectionKick'
 import { usePinnedTrack } from '@/hooks/use-pinned-track'
@@ -13,6 +14,7 @@ interface WorkProps {
 }
 
 export function Work({ n, heading, engagements }: WorkProps) {
+  const { t } = useTranslation()
   const trackRef = useRef<HTMLDivElement>(null)
   const pinRef = useRef<HTMLDivElement>(null)
   const counterRef = useRef<HTMLElement>(null)
@@ -65,7 +67,7 @@ export function Work({ n, heading, engagements }: WorkProps) {
           {engagements.map((engagement, index) => (
             <article
               key={engagement.title}
-              data-cursor-label="Read"
+              data-cursor-label={t('read.label')}
               className="card group relative isolate flex h-[min(74svh,660px)] w-[clamp(320px,36vw,540px)] flex-none cursor-pointer flex-col justify-between overflow-hidden bg-panel p-8 text-bone transition-colors duration-500 hover:text-bg max-[760px]:h-auto max-[760px]:min-h-[320px] max-[760px]:w-full max-[760px]:p-6"
             >
               <span

@@ -9,11 +9,20 @@ import {
 
 import { isLocale } from '@/i18n/config'
 import { LocaleLayout } from '@/components/layout/LocaleLayout'
+import { NotFound } from '@/components/layout/NotFound'
+import { RootRedirect } from '@/components/layout/RootRedirect'
 import { DanielFranklinPage } from '@/pages/daniel-franklin'
 import { FranklinMediaPage } from '@/pages/franklin-media'
 
 const rootRoute = createRootRoute({
   component: () => <Outlet />,
+  notFoundComponent: NotFound,
+})
+
+const rootIndexRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/',
+  component: RootRedirect,
 })
 
 const localeRoute = createRoute({
@@ -37,15 +46,9 @@ const danielFranklinRoute = createRoute({
   component: DanielFranklinPage,
 })
 
-const notFoundRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  path: '/$',
-  component: () => null,
-})
-
 export const routeTree = rootRoute.addChildren([
+  rootIndexRoute,
   localeRoute.addChildren([franklinMediaRoute, danielFranklinRoute]),
-  notFoundRoute,
 ])
 
 export function createAppRouter(options?: { url?: string }) {

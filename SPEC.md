@@ -144,6 +144,12 @@ TanStack Router owns the route tree: `/$locale` with an index route for Franklin
 and a `daniel-franklin` child route. The locale is a path parameter, so a page and its
 translations are the same route under a different prefix.
 
+**The app has a route at the site root as well.** It reads the browser's languages and
+sends the visitor to `/en/` or `/th/`. In production the static chooser at the root
+redirects before the app loads, so this route is the fallback; in development it is what
+makes the dev server serve the site at its root instead of a blank page. An unknown URL
+renders the not-found page.
+
 **The router must render the same tree on the server and in the browser.** The router
 wraps its matches in a Suspense boundary in the browser but not on the server, so the
 client router is marked as hydrated (`router.ssr`) in `src/router.tsx`. Without it the

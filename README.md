@@ -31,6 +31,8 @@ contacted at runtime.
 - `src/styles/index.css` — the Tailwind theme: palette, type, easing, fonts.
 - `scripts/prerender.mjs` — writes every route to HTML and the language chooser.
 - `scripts/verify.mjs` — serves the build and checks it in Chromium.
+- `scripts/build-wordmark.mjs` — builds the personal wordmark from the logo.
+- `scripts/build-wordmark.mjs` — builds the personal wordmark from the logo.
 - `.github/workflows/pages.yml` — builds the site and deploys it to GitHub Pages.
 - `SPEC.md` — the site specification: design system, behaviour, accessibility,
   deployment, verification and known limitations.

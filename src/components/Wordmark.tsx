@@ -8,9 +8,15 @@ import { cn } from '@/lib/utils'
  * statement on both pages, so it is one component: the canvas, the sampling
  * of the logo and the pointer push all live in the hook.
  */
-export function Wordmark({ className }: { className?: string }) {
+export function Wordmark({
+  src = '/logo.svg',
+  className,
+}: {
+  src?: string
+  className?: string
+}) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
-  useDotMatrix(canvasRef, '/logo.svg')
+  useDotMatrix(canvasRef, src)
 
   return (
     <canvas

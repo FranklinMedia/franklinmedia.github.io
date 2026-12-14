@@ -90,8 +90,11 @@ each service are written up separately and are not part of this build.
 | `src/hooks/use-media-query.ts` | The viewport and reduced-motion queries |
 | `src/styles/index.css` | The Tailwind theme: palette, type, easing, fonts, base layer |
 | `scripts/prerender.mjs` | Writes every route to HTML and the language chooser |
+| `scripts/build-wordmark.mjs` | Builds `public/daniel-wordmark.svg` from `public/logo.svg` |
 | `scripts/verify.mjs` | Serves the build and checks it in Chromium |
-| `public/` | Logo, social card, favicons and the example clip, copied to the site root |
+| `public/logo.svg` | The Franklin Media wordmark, the source of the hero matrix |
+| `public/daniel-wordmark.svg` | The Daniel Franklin wordmark, built from the logo by `scripts/build-wordmark.mjs` |
+| `public/` | The logo, the wordmark, the social card, the favicons and the example clip, copied to the site root |
 | `.github/workflows/pages.yml` | Builds the site and deploys it to GitHub Pages |
 
 Build output in `dist/`:
@@ -271,7 +274,7 @@ The service copy is placeholder.
 ### 7.2 Daniel Franklin `/en/daniel-franklin/`, `/th/daniel-franklin/`
 
 - **Hero.** Full viewport (`height: 100svh`, `min-height: 640px`). The canvas `#dots`
-  carries the dot-matrix rendering of the `FRANKLIN MEDIA` wordmark, `aria-hidden`; the
+  carries the dot-matrix rendering of the `DANIEL FRANKLIN` wordmark, `aria-hidden`; the
   real heading is an `sr-only` `<h1>`. The meta row holds the lead headline, two
   paragraphs and the scroll indicator with a looping acid drip.
 - **About `#about`.** Section marker `01 About`. A large lead statement whose words
@@ -322,10 +325,18 @@ optional `mode` (`click`, `autoplay` or `hover`), an optional `aspect` and an op
 
 The matrix is built once per width change and animated continuously while visible.
 
-**Construction.** The brand logo is the source, not type. `logo.svg` is fetched, its
+**Construction.** The artwork is the source, not type. The SVG is fetched, its
 `aria-label="TM"` path is removed, and the result is rasterised into an offscreen canvas
-and sampled on a grid to produce dot positions, so the dots follow the logo's own
-letterforms. Desktop: 8px grid, 2.2px radius. Mobile (under 760px): 5px grid, 1.5px
+and sampled on a grid to produce dot positions, so the dots follow the artwork's own
+letterforms.
+
+**The two pages carry different artwork.** The Franklin Media page samples `logo.svg`,
+the `FRANKLIN MEDIA` lockup. The personal page samples `daniel-wordmark.svg`, the
+`DANIEL FRANKLIN` lockup, which is built from the logo: the logo is one path with a
+subpath per letter, so the letters are lifted out and laid out again. `DANIEL` is the
+`D` and the `E` of `MEDIA`, the `I` and the `L` of `FRANKLIN`, and the joined `A` and `N`
+of `FRANKLIN` — the same joined pair the brand artwork uses. `FRANKLIN` is the brand row
+moved down. `scripts/build-wordmark.mjs` regenerates the file from the logo. Desktop: 8px grid, 2.2px radius. Mobile (under 760px): 5px grid, 1.5px
 radius. The logo is a wide lockup, so it takes the width and gives back the height.
 
 **The word gap is halved.** The artwork's own lockup leaves a wide band between the

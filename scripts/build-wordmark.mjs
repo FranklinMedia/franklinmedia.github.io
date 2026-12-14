@@ -2,12 +2,17 @@
  * Builds the Daniel Franklin wordmark from the Franklin Media logo.
  *
  * The logo is one path with a subpath per letter, so the letters can be
- * lifted out and laid out again. DANIEL is built from the D and the E of
- * MEDIA, the I and the L of FRANKLIN and the joined A and N of FRANKLIN —
- * the same joined pair the brand artwork uses — and FRANKLIN is the brand
- * row moved down.
+ * lifted out and laid out again. A letter that has a counter, such as the D
+ * of MEDIA, is more than one subpath, and its contours have to stay in the
+ * same path element: split across two of them the counter fills in and the
+ * letter becomes a blob.
  *
- *   node scripts/_wordmark.mjs
+ * DANIEL is the D and the E of MEDIA, the I and the L of FRANKLIN and the
+ * joined A and N of FRANKLIN, the same joined pair the brand artwork uses.
+ * FRANKLIN is the brand row, moved down and untouched, because its spacing
+ * around the ligature is part of the design.
+ *
+ *   node scripts/build-wordmark.mjs
  */
 import { readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
@@ -95,82 +100,93 @@ const measured = await page.evaluate(
   { parts },
 )
 
-/* ---------- the letters, by their part index ---------- */
-
-// MEDIA: M, E, D (+ its counter), I, A (+ its counter)
-// FRANKLIN: F, R, the joined A and N, I, K, L, I, N
-const M = 0
-const E = 1
-const D = [2, 3]
-const F = 7
-const R = 8
-const AN = 9
-const I_1 = 10
-const K = 11
-const L = 12
-const I_2 = 13
-const N = 14
+/* ---------- the letters, grouped into glyphs ---------- */
 
 const ROW_TOP = 278.7
 const ROW_BOTTOM = 575.7
 const ROW_SHIFT = ROW_BOTTOM - ROW_TOP
-const LEFT = 140.4
-const GAP = 30
+
+function groupRow(y) {
+  const row = measured.filter((part) => Math.abs(part.y - y) < 60).sort((a, b) => a.x - b.x)
+  const glyphs = []
+  for (const part of row) {
+    const last = glyphs[glyphs.length - 1]
+    if (last && part.x < last.x + last.width - 2) {
+      last.parts.push(part)
+      last.width = Math.max(last.width, part.x + part.width - last.x)
+    } else {
+      glyphs.push({ x: part.x, y: part.y, width: part.width, parts: [part] })
+    }
+  }
+  return glyphs
+}
+
+const franklinRow = groupRow(ROW_TOP)
+const mediaRow = groupRow(ROW_BOTTOM)
+
+// FRANKLIN: F, R, the joined A and N, I, K, L, I, N
+// MEDIA: M, E, D (with its counter), I, A (with its counter)
+const F = franklinRow[0]
+const R = franklinRow[1]
+const AN = franklinRow[2]
+const I_1 = franklinRow[3]
+const K = franklinRow[4]
+const L = franklinRow[5]
+const I_2 = franklinRow[6]
+const N = franklinRow[7]
+
+const M = mediaRow[0]
+const E = mediaRow[1]
+const D = mediaRow[2]
+const I_MEDIA = mediaRow[3]
+const A = mediaRow[4]
+
+/* ---------- the spacing ---------- */
+
+// The gaps the brand artwork uses around the ligature, and the ones it uses
+// between the other letters.
+const gap = (left, right) => right.x - (left.x + left.width)
+
+const INTO_LIGATURE = gap(R, AN)
+const OUT_OF_LIGATURE = gap(AN, I_1)
+const AFTER_I = gap(I_MEDIA, A)
+const AFTER_E = gap(E, D)
 
 /* ---------- the layout ---------- */
 
-const daniel = [
-  { parts: D, width: measured[D[0]].width },
-  { parts: [AN], width: measured[AN].width },
-  { parts: [I_1], width: measured[I_1].width },
-  { parts: [E], width: measured[E].width },
-  { parts: [L], width: measured[L].width },
-]
+const LEFT = franklinRow[0].x
 
-const franklin = [
-  { parts: [F], width: measured[F].width },
-  { parts: [R], width: measured[R].width },
-  { parts: [AN], width: measured[AN].width },
-  { parts: [K], width: measured[K].width },
-  { parts: [L], width: measured[L].width },
-  { parts: [I_2], width: measured[I_2].width },
-  { parts: [N], width: measured[N].width },
-]
-
-function layout(row, x) {
-  let cursor = x
-  return row.map((glyph) => {
-    const placed = { ...glyph, x: cursor }
-    cursor += glyph.width + GAP
-    return placed
-  })
+const daniel = []
+let cursor = LEFT
+for (const [glyph, space] of [
+  [D, 0],
+  [AN, INTO_LIGATURE],
+  [I_1, OUT_OF_LIGATURE],
+  [E, AFTER_I],
+  [L, AFTER_E],
+]) {
+  daniel.push({ ...glyph, x: cursor })
+  cursor += glyph.width + space
 }
-
-const danielRow = layout(daniel, LEFT)
-const franklinRow = layout(franklin, LEFT)
 
 /* ---------- the svg ---------- */
 
-function group(glyph, shiftY) {
-  const dx = glyph.x - measured[glyph.parts[0]].x
-  const dy = shiftY
-  const paths = glyph.parts
-    .map((index) => {
-      const part = measured[index]
-      const partDx = part.x - measured[glyph.parts[0]].x
-      return `<path d="${part.d}" transform="translate(${partDx} 0)" style="fill:#fff;fill-opacity:1"/>`
-    })
-    .join('')
-  return `<g transform="translate(${dx.toFixed(3)} ${dy.toFixed(3)})">${paths}</g>`
+// A glyph is one path element: its contours have to stay together for the
+// counters to cut their holes. The parts keep their own coordinates, and the
+// group carries the glyph to its place.
+function pathFor(glyph, shiftX, shiftY) {
+  const d = glyph.parts.map((part) => part.d).join(' ')
+  return `<path d="${d}" transform="translate(${shiftX.toFixed(3)} ${shiftY.toFixed(3)})" style="fill:#fff;fill-opacity:1"/>`
 }
 
-const danielSvg = danielRow
-  .map((glyph) => group(glyph, ROW_TOP - measured[glyph.parts[0]].y))
-  .join('')
+const danielSvg = daniel
+  .map((glyph) => pathFor(glyph, glyph.x - glyph.parts[0].x, ROW_TOP - glyph.parts[0].y))
+  .join('\n')
 
+// The brand row, moved down and otherwise untouched.
 const franklinSvg = franklinRow
-  .map((glyph) => group(glyph, ROW_BOTTOM - measured[glyph.parts[0]].y))
-  .join('')
+  .map((glyph) => pathFor(glyph, 0, ROW_SHIFT))
+  .join('\n')
 
 const out = `<svg xmlns="http://www.w3.org/2000/svg" xml:space="preserve" width="1665.326" height="544.043" viewBox="0 0 1665.326 544.043">
 <defs><clipPath id="a" clipPathUnits="userSpaceOnUse"><path d="${clipRect}"/></clipPath></defs>
@@ -183,10 +199,20 @@ ${franklinSvg}
 
 writeFileSync(join(ROOT, 'public/daniel-wordmark.svg'), out)
 console.log('wrote public/daniel-wordmark.svg')
+console.log(
+  'gaps: into the ligature',
+  INTO_LIGATURE.toFixed(1),
+  '| out of it',
+  OUT_OF_LIGATURE.toFixed(1),
+  '| after the I',
+  AFTER_I.toFixed(1),
+  '| after the E',
+  AFTER_E.toFixed(1),
+)
 
 /* ---------- the preview ---------- */
 
-const preview = await browser.newPage({ viewport: { width: 1665, height: 544 } })
+const preview = await browser.newPage({ viewport: { width: 1666, height: 545 } })
 await preview.setContent(
   `<body style="margin:0;background:#09090A">${out.replace(
     'width="1665.326" height="544.043"',

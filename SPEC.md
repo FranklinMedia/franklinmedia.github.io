@@ -336,7 +336,18 @@ the `FRANKLIN MEDIA` lockup. The personal page samples `daniel-wordmark.svg`, th
 subpath per letter, so the letters are lifted out and laid out again. `DANIEL` is the
 `D` and the `E` of `MEDIA`, the `I` and the `L` of `FRANKLIN`, and the joined `A` and `N`
 of `FRANKLIN` — the same joined pair the brand artwork uses. `FRANKLIN` is the brand row
-moved down. `scripts/build-wordmark.mjs` regenerates the file from the logo. Desktop: 8px grid, 2.2px radius. Mobile (under 760px): 5px grid, 1.5px
+moved down. `scripts/build-wordmark.mjs` regenerates the file from the logo.
+
+Two rules govern that rebuild, and both were learned by breaking them:
+
+- **A letter's contours stay in one path element.** The `D` of `MEDIA` is two subpaths:
+  the outline and its counter. The counter is wound the other way, so in one path the
+  non-zero fill rule cuts the hole. Split across two path elements each one fills on its
+  own, the counter fills in and the `D` becomes a blob.
+- **The spacing around the ligature is part of the design.** The brand row is copied
+  as it is, and the `DANIEL` row uses the brand's own gaps into and out of the ligature
+  (15 and 43 units) rather than an even one. The `A` of the joined pair tucks in against
+  the letter before it and the `N` needs the room after it. Desktop: 8px grid, 2.2px radius. Mobile (under 760px): 5px grid, 1.5px
 radius. The logo is a wide lockup, so it takes the width and gives back the height.
 
 **The word gap is halved.** The artwork's own lockup leaves a wide band between the
@@ -657,6 +668,9 @@ the menu is open.
 - **Never let a language lose a page.** Every content module carries every language, so a
   missing translation is a hole in the content, not a missing route.
 - **Keep the copy in `src/content/`.** Components hold scaffolding only.
+- **Never split a letter's contours across path elements.** The counters of the `D` and
+  the `A` are separate subpaths in the artwork, and they only cut their holes while
+  they share a path with their outline.
 - **Preserve the nav height at 66px.** The header height feeds the scroll offset and the
   80px `scroll-padding-top`.
 

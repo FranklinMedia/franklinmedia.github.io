@@ -240,10 +240,16 @@ The display face carries no Thai glyphs, so Thai text is set in the browser's fa
 font, and Thai puts vowel and tone marks above and below the consonants. The tight line
 heights the Latin type wants clip those marks, and they bleed into the line above.
 
-Every line height that is too tight for the script therefore has a Thai version, scoped
-`html:lang(th)`: the body text goes to 1.7, the display headings to 1.32, the statement
-to 1.5, the card titles to 1.3 and the smaller labels to 1.45. The English page is
-untouched: its `lang` is `en-GB` and no rule matches it.
+Every line height that is too tight for the script therefore has a Thai version: the body
+text goes to 1.7, the display headings to 1.32, the statement to 1.5, the card titles to
+1.3 and the smaller labels to 1.45.
+
+**The language hook.** The body carries the language of the page as a class, taken from the
+language key: `en`, `th`, or whatever the next language is called. Style that belongs to
+one language only goes under `body.th` or `body.en`, and the Thai line heights above are
+written that way. A new language needs no template change: the class follows the
+configuration. The `lang` attribute stays on the `<html>` element, where it belongs, for
+assistive technology and for the browser's own font selection.
 
 ### 6.3b The video player theme
 

@@ -66,7 +66,12 @@ html.mn-open,html.mn-open body{overflow:hidden}
 #dots{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1}
 .hero-meta{position:absolute;left:var(--pad);right:var(--pad);bottom:clamp(24px,4vw,48px);display:grid;grid-template-columns:1.2fr 1fr 1fr auto;gap:24px;align-items:end;font-size:16px;z-index:2}
 .hero-meta .lead{font-family:var(--d);font-weight:800;font-size:clamp(26px,2.6vw,40px);text-transform:uppercase;line-height:.95;letter-spacing:.005em}
-.hero-meta .lead em{font-style:normal;color:var(--acid)}
+.hero-meta .lead em{
+  font-style:normal;
+  padding: 0 10px;
+  background-color: var(--acid);
+  color: var(--bg);
+}
 .hero-meta p{color:var(--smoke);max-width:30ch}
 .scroll{display:flex;align-items:center;gap:10px;color:var(--smoke)}
 .scroll i{width:1px;height:44px;background:var(--dim);position:relative;overflow:hidden;display:block}
@@ -164,27 +169,31 @@ html.mn-open,html.mn-open body{overflow:hidden}
 .ex-t{font-family:var(--d);font-weight:800;text-transform:uppercase;font-size:26px;line-height:1;margin:20px 0 8px;padding:0 8px}
 .ex-b{color:var(--smoke);font-size:15px;padding:0 8px 10px}
 
-/* Thai line heights
+/* Language hook
+   The body carries the language of the page as a class: en, th, or whatever
+   the next language is called. Style that belongs to one language only goes
+   under body.th or body.en, and the rules below are the Thai versions of the
+   line heights the Latin type wants.
+
    The display face has no Thai glyphs, so Thai text is set in the fallback
    font, and Thai puts marks above and below the consonants. The tight line
    heights the Latin type wants clip those marks, and they bleed into the line
-   above. Every rule here is the Thai version of a line height that is too
-   tight for the script. */
-html:lang(th) body{line-height:1.7}
-html:lang(th) .disp{line-height:1.32}
-html:lang(th) .hero-meta .lead{line-height:1.4}
-html:lang(th) .say{line-height:1.5}
-html:lang(th) .mn-t{line-height:1.35}
-html:lang(th) .stat .v{line-height:1.15}
-html:lang(th) .sk-card h4{line-height:1.45}
-html:lang(th) .sk-group-h h3{line-height:1.45}
-html:lang(th) .card h3{line-height:1.3}
-html:lang(th) .card .ttl{line-height:1.45}
-html:lang(th) .card .ds{line-height:1.75}
-html:lang(th) .ex-t{line-height:1.45}
-html:lang(th) .step h3{line-height:1.35}
-html:lang(th) .manifesto h3{line-height:1.32}
-html:lang(th) .step p{line-height:1.7}
+   above. */
+body.th{line-height:1.7}
+body.th .disp{line-height:1.32}
+body.th .hero-meta .lead{line-height:1.4}
+body.th .say{line-height:1.5}
+body.th .mn-t{line-height:1.35}
+body.th .stat .v{line-height:1.15}
+body.th .sk-card h4{line-height:1.45}
+body.th .sk-group-h h3{line-height:1.45}
+body.th .card h3{line-height:1.3}
+body.th .card .ttl{line-height:1.45}
+body.th .card .ds{line-height:1.75}
+body.th .ex-t{line-height:1.45}
+body.th .step h3{line-height:1.35}
+body.th .manifesto h3{line-height:1.32}
+body.th .step p{line-height:1.7}
 
 /* video player
    Video.js themed to the site: square corners everywhere, the panel
@@ -265,7 +274,11 @@ html:lang(th) .step p{line-height:1.7}
 .contact{padding-top:clamp(90px,11vw,170px);padding-bottom:32px}
 .contact .kick{margin-bottom:24px}
 .contact h2{font-size:clamp(64px,13vw,220px)}
-.contact h2 .acid{color:var(--acid)}
+.contact h2 .acid{
+  padding: 0 20px;
+  background-color: var(--acid);
+  color: var(--bg);
+}
 .crow{display:grid;grid-template-columns:repeat(12,1fr);gap:24px;margin-top:56px;align-items:center}
 .crow p{grid-column:1/6;color:var(--smoke)}
 .mail{grid-column:6/11;font-size:clamp(24px,2.6vw,40px);letter-spacing:-.02em;justify-self:start;position:relative}

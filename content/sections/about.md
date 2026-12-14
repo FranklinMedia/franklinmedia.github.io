@@ -18,19 +18,19 @@ chips:
   - "PostgreSQL"
   - "Docker / Podman"
   - "Kafka / RabbitMQ"
-stats:
-  - value: 100
-    suffix: "%"
-    label: "Contract success rate"
-  - value: 15
-    suffix: "k+"
-    label: "Hours logged"
-  - value: 20
-    suffix: "+"
-    label: "Years engineering"
-  - value: 17
-    suffix: ""
-    label: "Contracts completed"
+#stats:
+#  - value: 100
+#    suffix: "%"
+#    label: "Contract success rate"
+#  - value: 15
+#    suffix: "k+"
+#    label: "Hours logged"
+#  - value: 20
+#    suffix: "+"
+#    label: "Years engineering"
+#  - value: 17
+#    suffix: ""
+#    label: "Contracts completed"
 build:
   render: never
 ---

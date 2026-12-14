@@ -1,57 +1,63 @@
-# developer-skills-site
+# franklin-media-site
 
-Personal portfolio site for Daniel Franklin, built with Hugo. Dark reference aesthetic,
-dot-matrix hero wordmark, GSAP + Lenis scroll work, degrades to a full static render without
-them. Every dependency ships with the site: no CDN, no font service, no third-party
-origin is contacted at runtime.
+Two pages for Franklin Media, published in English and Thai at
+`https://franklinmedia.io`.
 
-- `hugo.toml` — site configuration: base URL, params, markup settings
-- `content/` — all the copy: `sections/` (one file per page section), `skills/` (one file
-  per skill, 24), `engagements/` (one file per engagement, 6)
-- `layouts/` — the page and one partial per section
-- `assets/css/style.css`, `assets/js/app.js` — the stylesheet and the script
-- `assets/vendor/js/` — vendored GSAP 3.12.5, ScrollTrigger and Lenis 1.1.13
-- `assets/vendor/fonts/` — self-hosted Big Shoulders Display and Familjen Grotesk (woff2)
-- `static/` — logo, social card and favicons, copied to the site root as-is
-- `.github/workflows/pages.yml` — builds the site and deploys it to GitHub Pages
-- `SPEC.md` — the site specification: design system, behaviour, accessibility, deployment,
-  verification record and known limitations
+- **Franklin Media** — the default page, at `/en/` and `/th/`. Outlines the marketing
+  services Franklin Media offers. The service copy is placeholder for now.
+- **Daniel Franklin** — the personal portfolio, at `/en/daniel-franklin/` and
+  `/th/daniel-franklin/`. Hero, about, skills, engagements, method and contact.
 
-`SPEC.md` is not deployed. It documents the site as built and records three measured
-accessibility gaps that were deliberately deferred rather than missed: the filter button
-and search input borders fall below WCAG 1.4.11's 3:1 non-text minimum, the count numeral
-on the pressed filter button falls below WCAG 1.4.3's 4.5:1 text minimum, and the menu
-overlay declares `aria-modal="true"` without a focus trap. All three are written up with
-their measurements in `SPEC.md` section 16.
+The site root reads the browser's languages and sends the visitor to the right one.
 
-## Local preview
+## Stack
+
+TypeScript, React, Tailwind, shadcn, i18n with react-i18next, TanStack Router, pnpm,
+Vite. Every route is rendered to HTML at build time and hydrated in the browser. GSAP,
+Lenis and Video.js are bundled into the site's own files, so no third-party origin is
+contacted at runtime.
+
+## Repository
+
+- `src/content/` — the copy, as TypeScript modules. One file per page area, every
+  language inside the same file.
+- `src/components/daniel/` — the personal page: hero, about, skills, work, process,
+  contact, and the video player.
+- `src/components/media/` — the Franklin Media page: hero, services, approach, contact.
+- `src/components/layout/` — header, mobile menu, skip link, cursor, page shell.
+- `src/components/ui/` — the shadcn components, themed with the site tokens.
+- `src/hooks/` — the dot matrix, the scroll orchestration, the pinned track.
+- `src/i18n/` — the locale list and the interface strings.
+- `src/styles/index.css` — the Tailwind theme: palette, type, easing, fonts.
+- `scripts/prerender.mjs` — writes every route to HTML and the language chooser.
+- `scripts/verify.mjs` — serves the build and checks it in Chromium.
+- `.github/workflows/pages.yml` — builds the site and deploys it to GitHub Pages.
+- `SPEC.md` — the site specification: design system, behaviour, accessibility,
+  deployment, verification and known limitations.
+
+## Commands
 
 ```sh
-hugo server
+pnpm install
+pnpm dev          # the dev server
+pnpm build        # client build, SSR build, prerender
+pnpm verify       # serves dist/ and checks the built site in Chromium
+pnpm typecheck
 ```
 
-To preview the built output exactly as it is deployed:
+To look at the built output exactly as it is deployed:
 
 ```sh
-hugo
-python3 -m http.server 8099 --directory public
+pnpm build
+python3 -m http.server 8099 --directory dist
 ```
-
-Hugo `0.170.1` is the version the site is verified against.
 
 ## Deployment
 
 The live domain `franklinmedia.io` is served by **FranklinMedia/franklinmedia.github.io**
-(`CNAME` = `franklinmedia.io`), which is this repository. The Hugo source lives here, and
-GitHub Actions builds it and publishes `public/` to GitHub Pages on every push to `main`.
+(`CNAME` = `franklinmedia.io`), which is this repository. GitHub Actions builds it and
+publishes `dist/` to GitHub Pages on every push to `main`.
 
 One-time repository setting: **Settings → Pages → Build and deployment → Source must be
 "GitHub Actions"**, not "Deploy from a branch". The built site is not committed to the
 repository, so the legacy branch source would serve the source tree.
-
-```sh
-git push origin main
-```
-
-The workflow pins Hugo `0.170.1` and does not override `baseURL`, so canonical and Open
-Graph URLs stay on `franklinmedia.io` rather than the `*.pages.dev` preview domain.

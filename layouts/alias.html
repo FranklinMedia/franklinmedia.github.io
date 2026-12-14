@@ -8,7 +8,7 @@
 <!-- Without scripting the visitor still gets the English site, one second later.
      The script below replaces this before it fires, so a browser that asked for
      Thai lands on the Thai site and not on the English one. -->
-<meta http-equiv="refresh" content="1; url={{ (index hugo.Sites 0).Home.Permalink }}">
+<meta http-equiv="refresh" content="1; url={{ (index hugo.Sites 0).Home.RelPermalink }}">
 {{- range hugo.Sites }}
 <link rel="alternate" hreflang="{{ .Language.Locale }}" href="{{ .Home.Permalink }}">
 {{- end }}
@@ -28,8 +28,8 @@
     <h1 class="m"><i></i>{{ site.Title }}</h1>
     <p class="l">
       {{- range hugo.Sites }}
-      {{- if eq .Language.Lang "en" }}<a href="{{ .Home.Permalink }}">English</a>{{ end }}
-      {{- if eq .Language.Lang "th" }}<a href="{{ .Home.Permalink }}">ไทย</a>{{ end }}
+      {{- if eq .Language.Lang "en" }}<a href="{{ .Home.RelPermalink }}">English</a>{{ end }}
+      {{- if eq .Language.Lang "th" }}<a href="{{ .Home.RelPermalink }}">ไทย</a>{{ end }}
       {{- end }}
     </p>
     <p class="n">Daniel Franklin — AI Systems &amp; Full-Stack Engineer</p>

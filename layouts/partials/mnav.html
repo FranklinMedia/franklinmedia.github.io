@@ -11,7 +11,7 @@
     <a class="m" href="{{ site.Params.github }}" target="_blank" rel="noopener">{{ site.Params.githubLabel }}</a>
     <span class="so"><a href="{{ site.Params.github }}" target="_blank" rel="noopener">GitHub ↗</a></span>
     {{- with .Translations }}
-    <span class="lang-wrap"><a class="lang" href="{{ (index . 0).Permalink }}" hreflang="{{ (index . 0).Language.Locale }}" lang="{{ (index . 0).Language.Locale }}">{{ (index . 0).Language.Label }}</a></span>
+    <span class="lang-wrap"><a class="lang" href="{{ (index . 0).RelPermalink }}" hreflang="{{ (index . 0).Language.Locale }}" lang="{{ (index . 0).Language.Locale }}">{{ (index . 0).Language.Label }}</a></span>
     {{- end }}
   </div>
 </div>

@@ -57,7 +57,10 @@ function check(name, ok, detail = '') {
 
 const { server, port } = await serve()
 const base = `http://localhost:${port}`
-const browser = await chromium.launch({ executablePath: '/usr/bin/chromium' })
+const browser = await chromium.launch({
+  // The system Chromium, so the check does not download a browser of its own.
+  executablePath: process.env.CHROMIUM_PATH ?? '/usr/bin/chromium',
+})
 
 /* ---------- the root redirects to a language ---------- */
 {

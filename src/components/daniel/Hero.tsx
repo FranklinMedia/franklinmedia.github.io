@@ -13,7 +13,7 @@ export function Hero({ title, hero }: HeroProps) {
   useDotMatrix(canvasRef, '/logo.svg')
 
   return (
-    <section className="relative h-[100svh] min-h-[640px] overflow-x-clip max-[760px]:h-[88svh] max-[760px]:min-h-[560px]">
+    <section className="hero relative h-[100svh] min-h-[640px] overflow-x-clip max-[760px]:h-[88svh] max-[760px]:min-h-[560px]">
       <canvas ref={canvasRef} aria-hidden="true" className="absolute inset-0 z-[1] block h-full w-full" />
       <h1 className="sr-only">{title}</h1>
 

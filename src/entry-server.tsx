@@ -1,4 +1,3 @@
-import { Suspense } from 'react'
 import { Writable } from 'node:stream'
 import { renderToPipeableStream } from 'react-dom/server'
 import { RouterProvider } from '@tanstack/react-router'

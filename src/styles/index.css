@@ -134,6 +134,19 @@
   th {
     line-height: 1.7;
   }
+
+  /* Motion is decorative: nothing is communicated by it, so it goes when the
+     visitor asks for less of it. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
 }
 
 @layer components {

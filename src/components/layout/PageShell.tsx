@@ -24,6 +24,10 @@ export function PageShell({ page, nav, title, children }: PageShellProps) {
 
   useEffect(() => {
     document.documentElement.classList.toggle('mn-open', menuOpen)
+    // Lenis keeps scrolling the page behind the overlay unless it is stopped.
+    const lenis = (window as Window & { __lenis?: { stop: () => void; start: () => void } }).__lenis
+    if (menuOpen) lenis?.stop()
+    else lenis?.start()
     return () => document.documentElement.classList.remove('mn-open')
   }, [menuOpen])
 

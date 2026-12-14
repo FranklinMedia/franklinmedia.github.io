@@ -16,9 +16,9 @@ sections:
   - id: skills
     title: ทักษะ
     nav: true
-  - id: work
-    title: ผลงาน
-    nav: true
+#  - id: work
+#    title: ผลงาน
+#    nav: true
 #  - id: examples
 #    title: ตัวอย่าง
 #    nav: true

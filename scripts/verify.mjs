@@ -132,6 +132,20 @@ const browser = await chromium.launch({
   const aiCount = await page.locator('#skills article').count()
   check('the AI category filters', aiCount === 6, `${aiCount} cards`)
 
+  // The words the copy marks for emphasis carry the acid.
+  const emphasis = await page.evaluate(() => {
+    const read = (selector) => {
+      const element = document.querySelector(selector)
+      return element ? getComputedStyle(element).color : null
+    }
+    return { lead: read('.hero-lead em'), contact: read('.contact-title .acid') }
+  })
+  check(
+    'the emphasised words are acid',
+    emphasis.lead === 'rgb(212, 255, 63)' && emphasis.contact === 'rgb(212, 255, 63)',
+    JSON.stringify(emphasis),
+  )
+
   // The nav takes its solid backing on scroll.
   await page.evaluate(() => window.scrollTo(0, 600))
   await page.waitForTimeout(300)

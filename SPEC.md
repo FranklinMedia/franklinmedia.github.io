@@ -256,6 +256,22 @@ round knob dropped in favour of the acid fill. The time readout is not shown at 
 The rules are scoped to the player rather than to the vendor classes, so the site theme
 wins on specificity rather than on source order.
 
+### 6.3c The emphasised words
+
+The copy carries its own markup for the words that carry the accent: `<em>` in the
+hero lead and the manifesto, and a `acid` span in the contact headline. The stylesheet
+turns those into the acid accent and takes the italic off them, so the emphasis is a
+rule on the markup rather than a class on every heading:
+
+```css
+.hero-lead em,
+.manifesto-title em { font-style: normal; color: var(--color-acid); }
+.contact-title .acid { color: var(--color-acid); }
+```
+
+A heading that renders the copy without these rules reads flat: the words come out
+italic and in the body colour.
+
 ### 6.4 Motion
 
 One easing curve throughout: `--ease-site: cubic-bezier(.16, 1, .3, 1)`. Durations
@@ -601,6 +617,8 @@ checks the behaviour. The checks that must pass before any change is considered 
 7. **Mobile menu.** The toggle opens the overlay, focus lands inside it, and Escape
    closes it.
 8. **Reduced motion.** Every reveal is visible and the track stacks.
+9. **The emphasised words.** The hero lead and the contact headline render their
+   emphasised words in the acid accent.
 
 A clean console matters as much as the counts: a hydration mismatch throws the
 prerendered markup away and re-renders the page in the browser, which is both a wasted
@@ -668,6 +686,8 @@ the menu is open.
 - **Never let a language lose a page.** Every content module carries every language, so a
   missing translation is a hole in the content, not a missing route.
 - **Keep the copy in `src/content/`.** Components hold scaffolding only.
+- **Never render the copy's inline markup unstyled.** The words the copy marks for
+  emphasis are the acid accent, and the rules that do it live in the stylesheet.
 - **Never split a letter's contours across path elements.** The counters of the `D` and
   the `A` are separate subpaths in the artwork, and they only cut their holes while
   they share a path with their outline.
@@ -689,6 +709,7 @@ Every check in section 15 was run against the built site on 2026-12-14, at 1440x
 | The company page | 4 services, 3 approach steps, the wordmark canvas, no console errors |
 | Thai | `lang="th"`, 24 cards |
 | Mobile menu | The overlay opens, focus lands inside it, Escape closes it |
+| The emphasised words | The hero lead and the contact headline render their emphasised words in the acid accent |
 | Reduced motion | Every reveal visible, the track stacks |
 
 The hydration was fixed in two rounds. The router wraps its matches in a Suspense boundary

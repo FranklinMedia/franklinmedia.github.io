@@ -2,6 +2,7 @@ import { useRef } from 'react'
 
 import { SectionKick } from '@/components/daniel/SectionKick'
 import { usePinnedTrack } from '@/hooks/use-pinned-track'
+import { cn } from '@/lib/utils'
 import { useMediaQuery, usePrefersReducedMotion } from '@/hooks/use-media-query'
 import type { Engagement, HeadingContent } from '@/content/types'
 
@@ -65,7 +66,7 @@ export function Work({ n, heading, engagements }: WorkProps) {
             <article
               key={engagement.title}
               data-cursor-label="Read"
-              className="card group relative isolate flex h-[min(74svh,660px)] w-[clamp(320px,36vw,540px)] flex-none cursor-pointer flex-col justify-between overflow-hidden bg-panel p-8 text-bone max-[760px]:h-auto max-[760px]:min-h-[320px] max-[760px]:w-full max-[760px]:p-6"
+              className="card group relative isolate flex h-[min(74svh,660px)] w-[clamp(320px,36vw,540px)] flex-none cursor-pointer flex-col justify-between overflow-hidden bg-panel p-8 text-bone transition-colors duration-500 hover:text-bg max-[760px]:h-auto max-[760px]:min-h-[320px] max-[760px]:w-full max-[760px]:p-6"
             >
               <span
                 aria-hidden="true"
@@ -91,11 +92,12 @@ export function Work({ n, heading, engagements }: WorkProps) {
                   {engagement.period}
                 </p>
                 <p
-                  className={
+                  className={cn(
+                    'text-[15px] leading-[1.5] text-smoke transition-[max-height,opacity,color] duration-700 ease-[var(--ease-site)] group-hover:text-[#26290f] th:leading-[1.75]',
                     pinned
-                      ? 'max-h-0 overflow-hidden text-[15px] leading-[1.5] text-smoke opacity-0 transition-[max-height,opacity,color] duration-700 ease-[var(--ease-site)] group-hover:max-h-[220px] group-hover:opacity-100 th:leading-[1.75]'
-                      : 'text-[15px] leading-[1.5] text-smoke th:leading-[1.75]'
-                  }
+                      ? 'max-h-0 overflow-hidden opacity-0 group-hover:max-h-[220px] group-hover:opacity-100'
+                      : 'max-h-none opacity-100',
+                  )}
                 >
                   {engagement.description}
                 </p>

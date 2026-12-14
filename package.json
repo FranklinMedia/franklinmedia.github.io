@@ -1,0 +1,43 @@
+{
+  "name": "franklin-media-site",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "pnpm run build:client && pnpm run build:ssr && pnpm run prerender",
+    "build:client": "vite build",
+    "build:ssr": "vite build --ssr src/entry-server.tsx --outDir dist-ssr",
+    "prerender": "node scripts/prerender.mjs",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "@tanstack/react-router": "latest",
+    "class-variance-authority": "latest",
+    "clsx": "latest",
+    "gsap": "latest",
+    "i18next": "latest",
+    "lenis": "latest",
+    "lucide-react": "latest",
+    "radix-ui": "^1.8.3",
+    "react": "latest",
+    "react-dom": "latest",
+    "react-i18next": "latest",
+    "tailwind-merge": "latest",
+    "video.js": "latest"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "latest",
+    "@types/node": "latest",
+    "@types/react": "latest",
+    "@types/react-dom": "latest",
+    "@vitejs/plugin-react": "latest",
+    "gray-matter": "^4.0.3",
+    "playwright-core": "^1.65.2",
+    "tailwindcss": "latest",
+    "typescript": "latest",
+    "vite": "latest"
+  }
+}

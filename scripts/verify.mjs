@@ -1,0 +1,190 @@
+/**
+ * Verification for the built site. It serves `dist/` the way GitHub Pages
+ * does, opens the routes in Chromium and checks the behaviours the spec
+ * requires.
+ *
+ *   node scripts/verify.mjs
+ */
+import { createServer } from 'node:http'
+import { readFile, stat } from 'node:fs/promises'
+import { join, extname } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { chromium } from 'playwright-core'
+
+const ROOT = fileURLToPath(new URL('..', import.meta.url))
+const DIST = process.env.VERIFY_DIST ?? join(ROOT, 'dist')
+
+const TYPES = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript',
+  '.css': 'text/css',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.ico': 'image/x-icon',
+  '.mp4': 'video/mp4',
+  '.woff2': 'font/woff2',
+}
+
+function serve() {
+  const server = createServer(async (request, response) => {
+    const url = new URL(request.url, 'http://localhost')
+    let file = join(DIST, decodeURIComponent(url.pathname))
+    try {
+      const info = await stat(file)
+      if (info.isDirectory()) file = join(file, 'index.html')
+    } catch {
+      file = join(file, 'index.html')
+    }
+    try {
+      const body = await readFile(file)
+      response.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' })
+      response.end(body)
+    } catch {
+      response.writeHead(404).end('not found')
+    }
+  })
+  return new Promise((resolve) => {
+    server.listen(0, () => resolve({ server, port: server.address().port }))
+  })
+}
+
+const results = []
+function check(name, ok, detail = '') {
+  results.push({ name, ok, detail })
+  console.log(`${ok ? 'pass' : 'FAIL'}  ${name}${detail ? ` — ${detail}` : ''}`)
+}
+
+const { server, port } = await serve()
+const base = `http://localhost:${port}`
+const browser = await chromium.launch({ executablePath: '/usr/bin/chromium' })
+
+/* ---------- the root redirects to a language ---------- */
+{
+  const page = await browser.newPage()
+  const errors = []
+  page.on('console', (message) => {
+    if (message.type() === 'error') errors.push(message.text())
+  })
+  await page.goto(`${base}/`, { waitUntil: 'domcontentloaded' })
+  await page.waitForURL(/\/(en|th)\//, { timeout: 5000 }).catch(() => {})
+  check('root redirects to a language', /\/en\//.test(page.url()), page.url())
+  check('root redirect has no console errors', errors.length === 0, errors.join(' | '))
+  await page.close()
+}
+
+/* ---------- the Daniel Franklin page ---------- */
+{
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
+  const errors = []
+  page.on('console', (message) => {
+    if (message.type() === 'error') errors.push(message.text())
+  })
+  page.on('pageerror', (error) => errors.push(error.message))
+
+  await page.goto(`${base}/en/daniel-franklin/`, { waitUntil: 'networkidle' })
+
+  check('Daniel page title', (await page.title()).includes('Daniel Franklin'), await page.title())
+  check('24 skill cards', (await page.locator('#skills article').count()) === 24)
+  check('6 engagement cards', (await page.locator('#work article').count()) === 6)
+  check('3 process steps', (await page.locator('#process .rv').count()) >= 3)
+  check('the hero canvas is present', (await page.locator('canvas#dots, canvas').count()) >= 1)
+  check('the statement is split into words', (await page.locator('#say [data-lit]').count()) > 20)
+  check('no console errors', errors.length === 0, errors.join(' | '))
+
+  // The filter.
+  await page.fill('#search', 'kafka')
+  await page.waitForTimeout(200)
+  check('search kafka shows one card', (await page.locator('#skills article').count()) === 1)
+  await page.fill('#search', '')
+  await page.waitForTimeout(200)
+  check('clearing the search restores 24', (await page.locator('#skills article').count()) === 24)
+
+  await page.click('button[aria-label^="AI Systems"]')
+  await page.waitForTimeout(200)
+  const aiCount = await page.locator('#skills article').count()
+  check('the AI category filters', aiCount === 6, `${aiCount} cards`)
+
+  // The nav takes its solid backing on scroll.
+  await page.evaluate(() => window.scrollTo(0, 600))
+  await page.waitForTimeout(300)
+  const blend = await page.evaluate(
+    () => getComputedStyle(document.querySelector('header')).mixBlendMode,
+  )
+  check('the nav drops the difference blend on scroll', blend === 'normal', blend)
+
+  await page.close()
+}
+
+/* ---------- the Franklin Media page ---------- */
+{
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
+  const errors = []
+  page.on('console', (message) => {
+    if (message.type() === 'error') errors.push(message.text())
+  })
+  page.on('pageerror', (error) => errors.push(error.message))
+
+  await page.goto(`${base}/en/`, { waitUntil: 'networkidle' })
+  check('Franklin Media title', (await page.title()).includes('Franklin Media'), await page.title())
+  check('the services grid renders', (await page.locator('#services article').count()) === 4)
+  check('the approach steps render', (await page.locator('#approach .step').count()) === 3)
+  check('no console errors on the media page', errors.length === 0, errors.join(' | '))
+
+  await page.close()
+}
+
+/* ---------- Thai ---------- */
+{
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
+  await page.goto(`${base}/th/daniel-franklin/`, { waitUntil: 'networkidle' })
+  check('the Thai page declares th', (await page.getAttribute('html', 'lang')) === 'th')
+  check('the Thai page is translated', (await page.locator('#skills article').count()) === 24)
+  await page.close()
+}
+
+/* ---------- the mobile menu ---------- */
+{
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } })
+  await page.goto(`${base}/en/daniel-franklin/`, { waitUntil: 'networkidle' })
+  await page.click('button[aria-controls="mnav"]')
+  await page.waitForTimeout(400)
+  const expanded = await page.getAttribute('button[aria-controls="mnav"]', 'aria-expanded')
+  check('the menu toggle opens the overlay', expanded === 'true')
+  const focused = await page.evaluate(() => document.activeElement?.textContent?.trim() ?? '')
+  check('focus lands inside the menu', focused.length > 0, focused)
+  await page.keyboard.press('Escape')
+  await page.waitForTimeout(400)
+  const closed = await page.getAttribute('button[aria-controls="mnav"]', 'aria-expanded')
+  check('Escape closes the menu', closed === 'false')
+  await page.close()
+}
+
+/* ---------- reduced motion ---------- */
+{
+  const page = await browser.newPage({
+    viewport: { width: 1440, height: 900 },
+    reducedMotion: 'reduce',
+  })
+  await page.goto(`${base}/en/daniel-franklin/`, { waitUntil: 'networkidle' })
+  await page.waitForTimeout(400)
+  const hidden = await page.evaluate(
+    () =>
+      Array.from(document.querySelectorAll('.rv')).filter(
+        (element) => getComputedStyle(element).opacity === '0',
+      ).length,
+  )
+  check('reduced motion shows every reveal', hidden === 0, `${hidden} hidden`)
+  const trackDirection = await page.evaluate(
+    () => getComputedStyle(document.querySelector('#work .track')).flexDirection,
+  )
+  check('reduced motion stacks the track', trackDirection === 'column', trackDirection)
+  await page.close()
+}
+
+await browser.close()
+server.close()
+
+const failed = results.filter((result) => !result.ok)
+console.log(`\n${results.length - failed.length}/${results.length} checks passed`)
+if (failed.length) process.exit(1)

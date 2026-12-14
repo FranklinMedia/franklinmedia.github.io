@@ -316,8 +316,9 @@ of static type.
   as it passes through the viewport; the word beginning "craft" lights in `--acid`.
 - **Prose** — two paragraphs, the first in `--bone`, the second in `--smoke`.
 - **Chip list** — 15 square-cornered skill tags summarising the stack.
-- **Stats** — four count-up figures: 100% contract success rate, 15k+ hours logged, 20+
-  years engineering, 17 contracts completed.
+- **Stats** — three count-up figures: 100% contract success rate, 20+ years engineering, 17
+  contracts completed. The hours-logged figure was removed; it measured billable time
+  rather than capability.
 
 ### 7.3 Skills `#skills`
 

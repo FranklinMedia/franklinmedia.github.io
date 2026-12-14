@@ -22,9 +22,6 @@ chips:
 #  - value: 100
 #    suffix: "%"
 #    label: "Contract success rate"
-#  - value: 15
-#    suffix: "k+"
-#    label: "Hours logged"
 #  - value: 20
 #    suffix: "+"
 #    label: "Years engineering"
@@ -36,4 +33,4 @@ build:
 ---
 I design, train and deploy production-grade AI systems: fine-tuning detection accuracy in domain-specific contexts, and wiring models into real applications with the observability and reliability that production demands.
 
-Underneath every one of those systems is 20+ years of full-stack engineering — C#, .NET Core, ASP.NET Core, SignalR, TypeScript, React, Tailwind, PostgreSQL with row-level security and MSSQL. A seven-year SQL Server, .NET and React engagement closed at 5.0 with the client calling the work "incredible" and recommending further hires.
+Underneath every one of those systems is 20+ years of full-stack engineering — C#, .NET Core, ASP.NET Core, SignalR, TypeScript, React, Tailwind, PostgreSQL with row-level security and MSSQL. A seven-year SQL Server, .NET and React engagement where the client called the work "incredible" and recommended further hires.

@@ -1,23 +1,25 @@
-import { SectionKick } from '@/components/daniel/SectionKick'
+import { Wordmark } from '@/components/Wordmark'
 
 interface MediaHeroProps {
-  kicker: string
+  title: string
   lead: string
   para1: string
   para2: string
 }
 
-/** The Franklin Media hero: the lead, the two paragraphs and the page mark. */
-export function MediaHero({ kicker, lead, para1, para2 }: MediaHeroProps) {
+/**
+ * The Franklin Media hero. It carries the same dot-matrix wordmark as the
+ * personal page: the wordmark is the brand statement on both.
+ */
+export function MediaHero({ title, lead, para1, para2 }: MediaHeroProps) {
   return (
-    <section className="hero relative flex min-h-[78svh] flex-col justify-end px-[var(--pad)] pb-[clamp(24px,4vw,48px)] pt-[clamp(140px,16vw,220px)]">
-      <div className="mb-8">
-        <SectionKick n={1} kicker={kicker} />
-      </div>
+    <section className="hero relative h-[100svh] min-h-[640px] overflow-x-clip max-[760px]:h-[88svh] max-[760px]:min-h-[560px]">
+      <Wordmark />
+      <h1 className="sr-only">{title}</h1>
 
-      <div className="grid grid-cols-[1.7fr_1fr_1fr] items-end gap-6 max-[760px]:grid-cols-1 max-[760px]:gap-4">
+      <div className="absolute inset-x-[var(--pad)] bottom-[clamp(24px,4vw,48px)] z-[2] grid grid-cols-[1.2fr_1fr_1fr_auto] items-end gap-6 text-[16px] max-[760px]:grid-cols-1 max-[760px]:gap-4">
         <div
-          className="rv hero-lead font-display text-[clamp(30px,3.4vw,52px)] font-extrabold uppercase leading-[0.95] tracking-[0.005em] th:leading-[1.4]"
+          className="rv hero-lead font-display text-[clamp(26px,2.6vw,40px)] font-extrabold uppercase leading-[0.95] tracking-[0.005em] th:leading-[1.4]"
           dangerouslySetInnerHTML={{ __html: lead }}
         />
         <p className="rv max-w-[30ch] text-smoke">{para1}</p>

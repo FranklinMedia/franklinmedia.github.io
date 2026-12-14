@@ -189,9 +189,11 @@ export function useDotMatrix(canvasRef: RefObject<HTMLCanvasElement | null>, log
       const elapsed = (performance.now() - start) / 1000
       for (const dot of dots) {
         if (!reduce) {
-          const settled = elapsed > dot.delay + 1.2
-          let ax = settled ? 0 : (dot.hx - dot.x) * (elapsed > dot.delay + 0.4 ? 0.06 : 0)
-          let ay = settled ? 0 : (dot.hy - dot.y) * (elapsed > dot.delay + 0.4 ? 0.06 : 0)
+          // The pull towards home stays on for good: it is what makes a dot
+          // the pointer pushed aside spring back once the pointer moves on.
+          const pull = elapsed > dot.delay + 0.4 ? 0.06 : 0
+          let ax = (dot.hx - dot.x) * pull
+          let ay = (dot.hy - dot.y) * pull
           const dx = dot.x - pointerX
           const dy = dot.y - pointerY
           const distance = dx * dx + dy * dy

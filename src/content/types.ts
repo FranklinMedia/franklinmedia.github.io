@@ -111,7 +111,6 @@ export interface FranklinMediaContent {
   meta: SiteMeta
   sections: SectionDef[]
   hero: {
-    kicker: string
     lead: string
     para1: string
     para2: string

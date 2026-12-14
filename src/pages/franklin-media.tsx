@@ -21,7 +21,7 @@ export function FranklinMediaPage() {
   return (
     <PageShell page="franklin-media" nav={content.sections} title={content.meta.title}>
       <MediaHero
-        kicker={content.hero.kicker}
+        title={content.meta.title}
         lead={content.hero.lead}
         para1={content.hero.para1}
         para2={content.hero.para2}

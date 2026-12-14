@@ -263,9 +263,10 @@ scroll drip indicator and the matrix simulation.
 
 ### 7.1 Franklin Media `/en/`, `/th/`
 
-The default page. Hero with the lead and the two paragraphs, a services grid of four
-service lines, an approach section of three steps, and a contact block with the GitHub
-address. The service copy is placeholder.
+The default page. The hero carries the same dot-matrix wordmark as the personal page,
+with the lead and the two paragraphs below it, then a services grid of four service
+lines, an approach section of three steps, and a contact block with the GitHub address.
+The service copy is placeholder.
 
 ### 7.2 Daniel Franklin `/en/daniel-franklin/`, `/th/daniel-franklin/`
 
@@ -343,6 +344,10 @@ the logo cannot be fetched or decoded, so the matrix is never empty.
 left to right. Dots ease toward their home position with damping `0.82`. A pointer
 within 130px (60px mobile) pushes dots away radially. A dot more than 6px from home
 renders acid; otherwise bone.
+
+**The pull towards home never stops.** It is what makes a dot the pointer pushed aside
+spring back once the pointer moves on. Gating the pull on "the dot has settled" leaves
+the dots stranded where the pointer pushed them, which looks like a broken matrix.
 
 **Visibility.** An `IntersectionObserver` stops the animation frame when the canvas leaves
 the viewport and restarts it when it returns.
@@ -562,11 +567,14 @@ checks the behaviour. The checks that must pass before any change is considered 
    errors.
 2. **The personal page.** The title, 24 skill cards, 6 engagement cards, 3 process steps,
    the hero canvas and the split statement are in the document, with no console errors.
+3. **The matrix.** The pointer pushes the dots aside and they spring back once it moves
+   away. The check runs at the top of the page, because the animation stops when the
+   canvas leaves the viewport.
 3. **Filter.** Searching `kafka` yields one card, clearing it restores 24, and a
    category button filters to that category.
 4. **Nav.** The header's blend is `normal` once the page is scrolled.
 5. **The company page.** The title, the four services and the three approach steps render,
-   with no console errors.
+   the page carries the wordmark, and there are no console errors.
 6. **Thai.** The Thai page declares `lang="th"` and carries the same number of cards.
 7. **Mobile menu.** The toggle opens the overlay, focus lands inside it, and Escape
    closes it.
@@ -650,9 +658,10 @@ Every check in section 15 was run against the built site on 2026-12-14, at 1440x
 |---|---|
 | Root redirect | `/` → `/en/`, no console errors |
 | The personal page | 24 skill cards, 6 engagement cards, 3 process steps, the hero canvas, the statement split into words, no console errors |
+| The matrix | The pointer pushes the dots aside (2982 acid dots), they spring back when it moves away (0 left) |
 | Filter | `kafka` → 1 card, cleared → 24 cards, category `AI Systems` → 6 cards |
 | Nav blend | `normal` once scrolled |
-| The company page | 4 services, 3 approach steps, no console errors |
+| The company page | 4 services, 3 approach steps, the wordmark canvas, no console errors |
 | Thai | `lang="th"`, 24 cards |
 | Mobile menu | The overlay opens, focus lands inside it, Escape closes it |
 | Reduced motion | Every reveal visible, the track stacks |

@@ -18,7 +18,6 @@ export const franklinMedia: Record<LocaleCode, FranklinMediaContent> = {
       { id: 'contact', title: 'Contact', nav: true },
     ],
     hero: {
-      kicker: 'Franklin Media',
       lead: 'Marketing services for<br>teams that <em>ship</em> software',
       para1: 'Positioning, campaigns, content and the engineering to make them work.',
       para2: 'Run by Daniel Franklin, on a 20+ year engineering foundation.',
@@ -90,7 +89,6 @@ export const franklinMedia: Record<LocaleCode, FranklinMediaContent> = {
       { id: 'contact', title: 'ติดต่อ', nav: true },
     ],
     hero: {
-      kicker: 'Franklin Media',
       lead: 'บริการการตลาดสำหรับ<br>ทีมที่<em>ส่งมอบ</em>ซอฟต์แวร์',
       para1: 'การวางตำแหน่ง แคมเปญ คอนเทนต์ และงานวิศวกรรมที่ทำให้ทุกอย่างทำงานได้จริง',
       para2: 'ดำเนินการโดยดาเนียล แฟรงคลิน บนประสบการณ์วิศวกรรมกว่า 20 ปี',

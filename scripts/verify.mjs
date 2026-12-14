@@ -95,6 +95,30 @@ const browser = await chromium.launch({
   check('the statement is split into words', (await page.locator('#say [data-lit]').count()) > 20)
   check('no console errors', errors.length === 0, errors.join(' | '))
 
+  // The matrix: the pointer pushes the dots aside and they spring back.
+  const acidDots = () =>
+    page.evaluate(() => {
+      const canvas = document.querySelector('canvas')
+      const context = canvas.getContext('2d')
+      const { data } = context.getImageData(0, 0, canvas.width, canvas.height)
+      let acid = 0
+      for (let i = 0; i < data.length; i += 4) {
+        if (data[i] > 150 && data[i + 1] > 200 && data[i + 2] < 120) acid++
+      }
+      return acid
+    })
+
+  await page.mouse.move(600, 300)
+  await page.mouse.move(650, 320, { steps: 10 })
+  await page.waitForTimeout(400)
+  const pushed = await acidDots()
+  check('the pointer pushes the matrix dots aside', pushed > 0, `${pushed} acid dots`)
+
+  await page.mouse.move(1400, 880, { steps: 20 })
+  await page.waitForTimeout(2500)
+  const settled = await acidDots()
+  check('the matrix dots spring back', settled === 0, `${settled} acid dots left`)
+
   // The filter.
   await page.fill('#search', 'kafka')
   await page.waitForTimeout(200)
@@ -131,6 +155,7 @@ const browser = await chromium.launch({
   await page.goto(`${base}/en/`, { waitUntil: 'networkidle' })
   check('Franklin Media title', (await page.title()).includes('Franklin Media'), await page.title())
   check('the services grid renders', (await page.locator('#services article').count()) === 4)
+  check('the page carries the wordmark', (await page.locator('canvas').count()) === 1)
   check('the approach steps render', (await page.locator('#approach .step').count()) === 3)
   check('no console errors on the media page', errors.length === 0, errors.join(' | '))
 

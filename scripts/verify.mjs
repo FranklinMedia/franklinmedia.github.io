@@ -132,6 +132,16 @@ const browser = await chromium.launch({
   const aiCount = await page.locator('#skills article').count()
   check('the AI category filters', aiCount === 6, `${aiCount} cards`)
 
+  // The header carries the section links on the desktop.
+  const nav = await page.evaluate(() => {
+    const list = document.querySelector('header ul')
+    return {
+      display: list ? getComputedStyle(list).display : null,
+      links: list ? Array.from(list.querySelectorAll('a')).length : 0,
+    }
+  })
+  check('the header shows the section links', nav.display === 'flex' && nav.links === 4, JSON.stringify(nav))
+
   // The words the copy marks for emphasis carry the acid.
   const emphasis = await page.evaluate(() => {
     const read = (selector) => {
@@ -189,6 +199,20 @@ const browser = await chromium.launch({
 {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } })
   await page.goto(`${base}/en/daniel-franklin/`, { waitUntil: 'networkidle' })
+  const mobileNav = await page.evaluate(() => {
+    const list = document.querySelector('header ul')
+    const toggle = document.querySelector('header button')
+    return {
+      list: list ? getComputedStyle(list).display : null,
+      toggle: toggle ? getComputedStyle(toggle).display : null,
+    }
+  })
+  check(
+    'the mobile header shows the toggle, not the links',
+    mobileNav.list === 'none' && mobileNav.toggle === 'flex',
+    JSON.stringify(mobileNav),
+  )
+
   await page.click('button[aria-controls="mnav"]')
   await page.waitForTimeout(400)
   const expanded = await page.getAttribute('button[aria-controls="mnav"]', 'aria-expanded')

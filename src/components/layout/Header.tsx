@@ -52,7 +52,7 @@ export function Header({
         />
       </a>
 
-      <ul className="hidden list-none gap-8 text-[15px] max-[760px]:hidden">
+      <ul className="flex list-none gap-8 text-[15px] max-[760px]:hidden">
         {nav
           .filter((item) => item.nav)
           .map((item) => (

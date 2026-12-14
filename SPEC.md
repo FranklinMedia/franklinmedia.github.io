@@ -610,7 +610,9 @@ checks the behaviour. The checks that must pass before any change is considered 
    canvas leaves the viewport.
 3. **Filter.** Searching `kafka` yields one card, clearing it restores 24, and a
    category button filters to that category.
-4. **Nav.** The header's blend is `normal` once the page is scrolled.
+4. **Nav.** The header's blend is `normal` once the page is scrolled, and the header
+   carries the section links on the desktop. Below 760px the links are hidden and the
+   toggle takes their place.
 5. **The company page.** The title, the four services and the three approach steps render,
    the page carries the wordmark, and there are no console errors.
 6. **Thai.** The Thai page declares `lang="th"` and carries the same number of cards.
@@ -693,6 +695,9 @@ the menu is open.
   they share a path with their outline.
 - **Preserve the nav height at 66px.** The header height feeds the scroll offset and the
   80px `scroll-padding-top`.
+- **The header's links are hidden below 760px, not everywhere.** The links are the
+  desktop navigation and the toggle is the mobile one; hiding the links at every width
+  leaves the site with no navigation at all.
 
 ## 18. Verification record
 
@@ -706,6 +711,7 @@ Every check in section 15 was run against the built site on 2026-12-14, at 1440x
 | The matrix | The pointer pushes the dots aside (2982 acid dots), they spring back when it moves away (0 left) |
 | Filter | `kafka` → 1 card, cleared → 24 cards, category `AI Systems` → 6 cards |
 | Nav blend | `normal` once scrolled |
+| The header | The section links are shown on the desktop and hidden below 760px, where the toggle takes their place |
 | The company page | 4 services, 3 approach steps, the wordmark canvas, no console errors |
 | Thai | `lang="th"`, 24 cards |
 | Mobile menu | The overlay opens, focus lands inside it, Escape closes it |

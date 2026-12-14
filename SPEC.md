@@ -234,7 +234,18 @@ unless it is the lead paragraph of a block, which uses `--bone`.
 - Grid: 12 columns for the manifesto and contact rows; 3 columns for skill cards and
   process steps; 4 columns for stats.
 
-### 6.3a The video player theme
+### 6.3a Thai line heights
+
+The display face carries no Thai glyphs, so Thai text is set in the browser's fallback
+font, and Thai puts vowel and tone marks above and below the consonants. The tight line
+heights the Latin type wants clip those marks, and they bleed into the line above.
+
+Every line height that is too tight for the script therefore has a Thai version, scoped
+`html:lang(th)`: the body text goes to 1.7, the display headings to 1.32, the statement
+to 1.5, the card titles to 1.3 and the smaller labels to 1.45. The English page is
+untouched: its `lang` is `en-GB` and no rule matches it.
+
+### 6.3b The video player theme
 
 The Video.js control bar is themed to the site rather than left at the library default:
 the panel background with a `--dim` top rule, acid for the played progress and the volume

@@ -164,6 +164,28 @@ html.mn-open,html.mn-open body{overflow:hidden}
 .ex-t{font-family:var(--d);font-weight:800;text-transform:uppercase;font-size:26px;line-height:1;margin:20px 0 8px;padding:0 8px}
 .ex-b{color:var(--smoke);font-size:15px;padding:0 8px 10px}
 
+/* Thai line heights
+   The display face has no Thai glyphs, so Thai text is set in the fallback
+   font, and Thai puts marks above and below the consonants. The tight line
+   heights the Latin type wants clip those marks, and they bleed into the line
+   above. Every rule here is the Thai version of a line height that is too
+   tight for the script. */
+html:lang(th) body{line-height:1.7}
+html:lang(th) .disp{line-height:1.32}
+html:lang(th) .hero-meta .lead{line-height:1.4}
+html:lang(th) .say{line-height:1.5}
+html:lang(th) .mn-t{line-height:1.35}
+html:lang(th) .stat .v{line-height:1.15}
+html:lang(th) .sk-card h4{line-height:1.45}
+html:lang(th) .sk-group-h h3{line-height:1.45}
+html:lang(th) .card h3{line-height:1.3}
+html:lang(th) .card .ttl{line-height:1.45}
+html:lang(th) .card .ds{line-height:1.75}
+html:lang(th) .ex-t{line-height:1.45}
+html:lang(th) .step h3{line-height:1.35}
+html:lang(th) .manifesto h3{line-height:1.32}
+html:lang(th) .step p{line-height:1.7}
+
 /* video player
    Video.js themed to the site: square corners everywhere, the panel
    background, acid for progress and hover, the display face for the time

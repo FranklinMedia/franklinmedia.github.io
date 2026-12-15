@@ -3,6 +3,7 @@ import type { LocaleCode } from './types'
 export const site = {
   baseUrl: 'https://franklinmedia.io/',
   author: 'Daniel Franklin',
+  email: 'hello@franklinmedia.io',
   github: 'https://github.com/d-franklin',
   githubLabel: 'github.com/d-franklin',
   themeColor: '#09090A',

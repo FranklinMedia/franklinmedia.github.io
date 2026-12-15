@@ -349,10 +349,11 @@ letterforms.
 **The two pages carry different artwork.** The Franklin Media page samples `logo.svg`,
 the `FRANKLIN MEDIA` lockup. The personal page samples `daniel-wordmark.svg`, the
 `DANIEL FRANKLIN` lockup, which is built from the logo: the logo is one path with a
-subpath per letter, so the letters are lifted out and laid out again. `DANIEL` is the
-`D` and the `E` of `MEDIA`, the `I` and the `L` of `FRANKLIN`, and the joined `A` and `N`
-of `FRANKLIN` — the same joined pair the brand artwork uses. `FRANKLIN` is the brand row
-moved down. `scripts/build-wordmark.mjs` regenerates the file from the logo.
+subpath per letter, so the letters are lifted out and laid out again. `DANIEL` is spelled
+with the ordinary letters: the `D` and the `A` of `MEDIA`, the `N`, the `I` and the `L`
+of `FRANKLIN`, and the `E` of `MEDIA`. `FRANKLIN` is the brand row moved down, with its
+joined `A` and `N` left as they are. `scripts/build-wordmark.mjs` regenerates the file
+from the logo.
 
 Two rules govern that rebuild, and both were learned by breaking them:
 
@@ -360,10 +361,10 @@ Two rules govern that rebuild, and both were learned by breaking them:
   the outline and its counter. The counter is wound the other way, so in one path the
   non-zero fill rule cuts the hole. Split across two path elements each one fills on its
   own, the counter fills in and the `D` becomes a blob.
-- **The spacing around the ligature is part of the design.** The brand row is copied
-  as it is, and the `DANIEL` row uses the brand's own gaps into and out of the ligature
-  (15 and 43 units) rather than an even one. The `A` of the joined pair tucks in against
-  the letter before it and the `N` needs the room after it. Desktop: 8px grid, 2.2px radius. Mobile (under 760px): 5px grid, 1.5px
+- **The spacing is the brand's.** The brand row is copied as it is, and the `DANIEL` row
+  takes the gaps the brand uses between the same kinds of letters rather than an even
+  one: 21 units before the `A`, 30 between the two diagonals, 43 after the `N`, 21 after
+  the `I` and 32 after the `E`. Desktop: 8px grid, 2.2px radius. Mobile (under 760px): 5px grid, 1.5px
 radius. The logo is a wide lockup, so it takes the width and gives back the height.
 
 **The word gap is halved.** The artwork's own lockup leaves a wide band between the

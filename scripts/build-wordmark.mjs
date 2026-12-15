@@ -143,25 +143,32 @@ const A = mediaRow[4]
 
 /* ---------- the spacing ---------- */
 
-// The gaps the brand artwork uses around the ligature, and the ones it uses
-// between the other letters.
+// The gaps the brand artwork uses between its letters.
 const gap = (left, right) => right.x - (left.x + left.width)
 
-const INTO_LIGATURE = gap(R, AN)
-const OUT_OF_LIGATURE = gap(AN, I_1)
+const BEFORE_A = gap(I_MEDIA, A)
+const AFTER_N = gap(AN, I_1)
 const AFTER_I = gap(I_MEDIA, A)
 const AFTER_E = gap(E, D)
+
+// The gap between two diagonals. The brand has no pair of them to copy, so it
+// is the even gap the artwork uses between its other letters.
+const BETWEEN_DIAGONALS = gap(F, R)
 
 /* ---------- the layout ---------- */
 
 const LEFT = franklinRow[0].x
 
+// DANIEL is spelled with the ordinary letters: the A of MEDIA, with its
+// crossbar and its counter, and the N of FRANKLIN. The joined A and N stay in
+// the brand row below.
 const daniel = []
 let cursor = LEFT
 for (const [glyph, space] of [
   [D, 0],
-  [AN, INTO_LIGATURE],
-  [I_1, OUT_OF_LIGATURE],
+  [A, BEFORE_A],
+  [N, BETWEEN_DIAGONALS],
+  [I_1, AFTER_N],
   [E, AFTER_I],
   [L, AFTER_E],
 ]) {
@@ -200,10 +207,12 @@ ${franklinSvg}
 writeFileSync(join(ROOT, 'public/daniel-wordmark.svg'), out)
 console.log('wrote public/daniel-wordmark.svg')
 console.log(
-  'gaps: into the ligature',
-  INTO_LIGATURE.toFixed(1),
-  '| out of it',
-  OUT_OF_LIGATURE.toFixed(1),
+  'gaps: before the A',
+  BEFORE_A.toFixed(1),
+  '| between the diagonals',
+  BETWEEN_DIAGONALS.toFixed(1),
+  '| after the N',
+  AFTER_N.toFixed(1),
   '| after the I',
   AFTER_I.toFixed(1),
   '| after the E',

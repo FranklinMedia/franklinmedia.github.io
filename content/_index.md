@@ -18,12 +18,12 @@ sections:
   - id: skills
     title: Skills
     nav: true
-#  - id: work
-#    title: Work
-#    nav: true
-#  - id: examples
-#    title: Examples
-#    nav: true
+  - id: work
+    title: Work
+    nav: true
+  - id: examples
+    title: Examples
+    nav: true
   - id: process
     title: Process
     nav: true

@@ -94,7 +94,7 @@ each service are written up separately and are not part of this build.
 | `scripts/verify.mjs` | Serves the build and checks it in Chromium |
 | `public/logo.svg` | The Franklin Media wordmark, the source of the hero matrix |
 | `public/daniel-wordmark.svg` | The Daniel Franklin wordmark, built from the logo by `scripts/build-wordmark.mjs` |
-| `public/` | The logo, the wordmark, the social card, the favicons and the example clip, copied to the site root |
+| `public/` | The logo, the wordmark, the social card, the favicons, the example clip and the resume PDF, copied to the site root |
 | `.github/workflows/pages.yml` | Builds the site and deploys it to GitHub Pages |
 
 Build output in `dist/`:
@@ -171,9 +171,15 @@ the direction. Adding a language is one entry, one file of interface strings and
 strings for that language in the content modules.
 
 The interface strings live in `src/i18n/locales/<locale>.ts` and are read with
-react-i18next. The page copy lives in the content modules. The locale is on `<html>` as
-`lang`, and the class `lang-th` is set for Thai, which is what the Thai line heights
-hook onto.
+react-i18next. The page copy lives in the content modules. The `lang` attribute stays on
+`<html>`, where it belongs, for assistive technology and for the browser's own font
+selection.
+
+**The language hook.** The body carries the language of the page as a class, taken from
+the language key: `en`, `th`, or whatever the next language is called. Style that
+belongs to one language only goes under `body.th` or `body.en`, and the Thai line
+heights are written that way. The class is written into the prerendered body and kept
+in step on navigation by `LocaleDocument`, so a new language needs no template change.
 
 **The instance is ready in the first tick.** The resources are inline, so the i18next
 instance is initialised synchronously. An instance that is not ready yet would render
@@ -242,9 +248,11 @@ font, and Thai puts vowel and tone marks above and below the consonants. The tig
 heights the Latin type wants clip those marks.
 
 Every line height that is too tight for the script therefore has a Thai version, scoped
-to `html.lang-th` through the Tailwind `th:` variant: the body text goes to 1.7, the
-display headings to 1.32, the statement to 1.5, the card titles to 1.3 and the smaller
-labels to 1.45. The English page is untouched.
+to `body.th` through the Tailwind `th:` variant: the body text goes to 1.7, the display
+headings to 0.75 (the contact heading 1.35), the hero lead and the statement to 1.1,
+the process reveal blocks to 1.075, the card titles to 1.1 and the smaller labels to
+1.45. The hero lead's emphasis gets a 10px side margin. The English page is untouched:
+its body carries the `en` class and no rule matches it.
 
 ### 6.3b The video player theme
 
@@ -259,14 +267,15 @@ wins on specificity rather than on source order.
 ### 6.3c The emphasised words
 
 The copy carries its own markup for the words that carry the accent: `<em>` in the
-hero lead and the manifesto, and a `acid` span in the contact headline. The stylesheet
-turns those into the acid accent and takes the italic off them, so the emphasis is a
-rule on the markup rather than a class on every heading:
+hero lead and the manifesto, and an `acid` span in the contact headline. The stylesheet
+turns the hero verb and the contact word into acid blocks and takes the italic off,
+while the manifesto keeps acid type. The emphasis is a rule on the markup rather than a
+class on every heading:
 
 ```css
-.hero-lead em,
+.hero-lead em { font-style: normal; padding: 0 10px; background-color: var(--color-acid); color: var(--color-bg); }
 .manifesto-title em { font-style: normal; color: var(--color-acid); }
-.contact-title .acid { color: var(--color-acid); }
+.contact-title .acid { padding: 0 20px; background-color: var(--color-acid); color: var(--color-bg); }
 ```
 
 A heading that renders the copy without these rules reads flat: the words come out
@@ -284,8 +293,8 @@ scroll drip indicator and the matrix simulation.
 
 The default page. The hero carries the same dot-matrix wordmark as the personal page,
 with the lead and the two paragraphs below it, then a services grid of four service
-lines, an approach section of three steps, and a contact block with the GitHub address.
-The service copy is placeholder.
+lines, an approach section of three steps, and a contact block with the email address and
+the GitHub button. The service copy is placeholder.
 
 ### 7.2 Daniel Franklin `/en/daniel-franklin/`, `/th/daniel-franklin/`
 
@@ -308,13 +317,14 @@ The service copy is placeholder.
   Each card carries a type, title, date range, a hidden-until-hover description, and
   square-cornered technology tags, plus a large stroked ordinal.
 - **Examples `#examples`.** One card per example, with a video player, the title and a
-  one-line blurb. The section is not in the section list, so it is not rendered; the
-  player component is kept for when it returns.
+  one-line blurb. The section is in the section list, so it renders and counts in its
+  kick line and the header nav. Both examples ship as placeholders pointing at the
+  `jaws` clip.
 - **Process `#process`.** Three steps — Orchestrate, Observe, Ship — each with a numeral,
   a body paragraph naming the specific tooling, and a tag line. Below them, a manifesto
   pairing a large statement with a supporting paragraph.
-- **Contact `#contact`.** Closing headline, an availability paragraph, the GitHub
-  address as the primary link, a circular acid "Open GitHub" button, and the footer.
+- **Contact `#contact`.** Closing headline, an availability paragraph, the email address
+  as the primary link, a circular acid "Open GitHub" button, and the footer.
 
 ## 8. Data model
 
@@ -613,25 +623,27 @@ checks the behaviour. The checks that must pass before any change is considered 
 
 1. **Root redirect.** The site root sends the visitor to `/en/` or `/th/`, with no console
    errors.
-2. **The personal page.** The title, 24 skill cards, 6 engagement cards, 3 process steps,
-   the hero canvas and the split statement are in the document, with no console errors.
+2. **The personal page.** The title, 24 skill cards, 6 engagement cards, 2 example cards,
+   3 process steps, the hero canvas and the split statement are in the document, with no
+   console errors.
 3. **The matrix.** The pointer pushes the dots aside and they spring back once it moves
    away. The check runs at the top of the page, because the animation stops when the
    canvas leaves the viewport.
-3. **Filter.** Searching `kafka` yields one card, clearing it restores 24, and a
+4. **Filter.** Searching `kafka` yields one card, clearing it restores 24, and a
    category button filters to that category.
-4. **Nav.** The header's blend is `normal` once the page is scrolled, and the header
-   carries the section links on the desktop. Below 760px the links are hidden and the
-   toggle takes their place.
-5. **The company page.** The title, the four services and the three approach steps render,
+5. **Nav.** The header's blend is `normal` once the page is scrolled, and the header
+   carries the five section links on the desktop. Below 760px the links are hidden and
+   the toggle takes their place.
+6. **The company page.** The title, the four services and the three approach steps render,
    the page carries the wordmark, and there are no console errors.
-6. **Thai.** The Thai page declares `lang="th"` and carries the same number of cards.
-7. **Mobile menu.** The toggle opens the overlay, focus lands inside it, and Escape
+7. **Thai.** The Thai page declares `lang="th"`, its body carries the `th` class, and it
+   carries the same number of cards.
+8. **Mobile menu.** The toggle opens the overlay, focus lands inside it, and Escape
    closes it.
-8. **Reduced motion.** Every reveal is visible and the track stacks.
-9. **The emphasised words.** The hero lead and the contact headline render their
-   emphasised words in the acid accent.
-10. **The cursor.** It shows no label at rest, reads "Read" over an engagement card, and
+9. **Reduced motion.** Every reveal is visible and the track stacks.
+10. **The emphasised words.** The hero lead and the contact word are acid blocks and the
+    manifesto emphasis is acid type.
+11. **The cursor.** It shows no label at rest, reads "Read" over an engagement card, and
     drops the label again when the pointer leaves.
 
 A clean console matters as much as the counts: a hydration mismatch throws the
@@ -668,8 +680,6 @@ the menu is open.
 
 - **The Franklin Media service copy is placeholder.** The four service lines, their blurbs
   and the approach steps are written to be replaced when the services are written up.
-- **The examples section is not rendered.** It is not in the section list, as it was not in
-  the Hugo build. The content and the player component are kept for when it returns.
 - **No captions ship.** The player takes a `captions` path and renders a `<track>`, but no
   `.vtt` file is in the repository.
 - **The example video is one H.264 MP4 with no alternative.** There is no WebM or AV1
@@ -701,7 +711,10 @@ the menu is open.
   missing translation is a hole in the content, not a missing route.
 - **Keep the copy in `src/content/`.** Components hold scaffolding only.
 - **Never render the copy's inline markup unstyled.** The words the copy marks for
-  emphasis are the acid accent, and the rules that do it live in the stylesheet.
+  emphasis are the acid blocks (hero, contact) and the acid type (manifesto), and the
+  rules that do it live in the stylesheet.
+- **Never put the language hook back on `html:lang`.** The body carries the language
+  key as a class (`body.th`, `body.en`), which is what the per-language styles hang off.
 - **Never split a letter's contours across path elements.** The counters of the `D` and
   the `A` are separate subpaths in the artwork, and they only cut their holes while
   they share a path with their outline.
@@ -719,15 +732,15 @@ Every check in section 15 was run against the built site on 2026-12-14, at 1440x
 | Check | Result |
 |---|---|
 | Root redirect | `/` → `/en/`, no console errors |
-| The personal page | 24 skill cards, 6 engagement cards, 3 process steps, the hero canvas, the statement split into words, no console errors |
+| The personal page | 24 skill cards, 6 engagement cards, 2 example cards, 3 process steps, the hero canvas, the statement split into words, no console errors |
 | The matrix | The pointer pushes the dots aside (2982 acid dots), they spring back when it moves away (0 left) |
 | Filter | `kafka` → 1 card, cleared → 24 cards, category `AI Systems` → 6 cards |
 | Nav blend | `normal` once scrolled |
-| The header | The section links are shown on the desktop and hidden below 760px, where the toggle takes their place |
+| The header | The five section links are shown on the desktop and hidden below 760px, where the toggle takes their place |
 | The company page | 4 services, 3 approach steps, the wordmark canvas, no console errors |
-| Thai | `lang="th"`, 24 cards |
+| Thai | `lang="th"`, body carries `th`, 24 cards |
 | Mobile menu | The overlay opens, focus lands inside it, Escape closes it |
-| The emphasised words | The hero lead and the contact headline render their emphasised words in the acid accent |
+| The emphasised words | The hero lead and the contact word are acid blocks; the manifesto emphasis is acid type |
 | The cursor | No label at rest, "Read" over an engagement card, no label again once the pointer leaves |
 | Reduced motion | Every reveal visible, the track stacks |
 

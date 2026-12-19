@@ -8,7 +8,7 @@ interface ProcessProps {
 
 export function Process({ n, process }: ProcessProps) {
   return (
-    <section id="process" className="pad pt-[clamp(90px,11vw,170px)]">
+    <section id="process" className="process pad pt-[clamp(90px,11vw,170px)]">
       <div className="mb-12">
         <SectionKick n={n} kicker={process.kicker} />
       </div>

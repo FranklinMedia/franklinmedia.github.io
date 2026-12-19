@@ -103,7 +103,7 @@ ${fontPreloads
 ${stylesheet}
 ${BOOT_SCRIPT}
 </head>
-<body id="top">
+<body id="top" class="${locale}">
 <div id="root">${page}</div>
 ${modulePreloads}
 ${moduleScript}

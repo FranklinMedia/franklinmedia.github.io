@@ -1,8 +1,10 @@
 @import 'tailwindcss';
 
-/* Thai needs looser line heights than the Latin type. The variant is scoped to
-   the locale class the layout puts on <html>, so the English page is untouched. */
-@custom-variant th (&:where(html.lang-th, html.lang-th *));
+/* The body carries the language of the page as a class, taken from the language
+   key: en, th, or whatever the next language is called. Style that belongs to
+   one language only goes under body.th or body.en, and the variant below is
+   what the Thai line heights hang off. */
+@custom-variant th (&:where(body.th, body.th *));
 
 @theme {
   /* Palette */
@@ -131,7 +133,7 @@
     outline: none;
   }
 
-  th {
+  body.th {
     line-height: 1.7;
   }
 
@@ -199,15 +201,44 @@
   }
 
   /* The words the copy marks for emphasis. The copy carries the markup, so
-     the emphasis is a rule on the word, not a class on every heading. */
-  .hero-lead em,
+     the emphasis is a rule on the word, not a class on every heading. The
+     hero verb and the contact word are acid blocks; the manifesto keeps acid
+     type. */
+  .hero-lead em {
+    font-style: normal;
+    padding: 0 10px;
+    background-color: var(--color-acid);
+    color: var(--color-bg);
+  }
+
   .manifesto-title em {
     font-style: normal;
     color: var(--color-acid);
   }
 
   .contact-title .acid {
-    color: var(--color-acid);
+    padding: 0 20px;
+    background-color: var(--color-acid);
+    color: var(--color-bg);
+  }
+
+  /* The Thai line heights that hang off a shared class rather than one
+     element. Set here because .disp and .contact-title are component
+     classes, not utilities. */
+  body.th .disp {
+    line-height: 0.75;
+  }
+
+  body.th .contact-title {
+    line-height: 1.35;
+  }
+
+  body.th .process .rv {
+    line-height: 1.075;
+  }
+
+  body.th .hero-lead em {
+    margin: 0 10px;
   }
 
   /* The video player theme. The rules are scoped to the player rather than to

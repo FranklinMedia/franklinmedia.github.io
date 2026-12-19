@@ -17,7 +17,7 @@ export function About({ n, about }: AboutProps) {
 
       <p
         id="say"
-        className="say max-w-[820px] text-[clamp(30px,3.9vw,58px)] font-normal leading-[1.1] tracking-[-0.02em] th:leading-[1.5]"
+        className="say max-w-[820px] text-[clamp(30px,3.9vw,58px)] font-normal leading-[1.1] tracking-[-0.02em] th:leading-[1.1]"
       >
         {words.map((word, index) => (
           <span key={`${word}-${index}`}>

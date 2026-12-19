@@ -2,6 +2,7 @@ import { useParams } from '@tanstack/react-router'
 
 import { About } from '@/components/daniel/About'
 import { Contact } from '@/components/Contact'
+import { Examples } from '@/components/daniel/Examples'
 import { Hero } from '@/components/daniel/Hero'
 import { Process } from '@/components/daniel/Process'
 import { Skills } from '@/components/daniel/Skills'
@@ -42,6 +43,10 @@ export function DanielFranklinPage() {
           case 'work':
             return (
               <Work key={section.id} n={n} heading={content.work} engagements={content.engagements} />
+            )
+          case 'examples':
+            return (
+              <Examples key={section.id} n={n} heading={content.examples} examples={content.exampleList} />
             )
           case 'process':
             return <Process key={section.id} n={n} process={content.process} />

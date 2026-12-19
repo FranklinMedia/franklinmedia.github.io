@@ -35,6 +35,11 @@ export const sections = {
         "nav": true
       },
       {
+        "id": "examples",
+        "title": "Examples",
+        "nav": true
+      },
+      {
         "id": "process",
         "title": "Process",
         "nav": true
@@ -73,7 +78,7 @@ export const sections = {
       ],
       "paragraphs": [
         "I design, train and deploy production-grade AI systems: fine-tuning detection accuracy in domain-specific contexts, and wiring models into real applications with the observability and reliability that production demands.",
-        "Underneath every one of those systems is 20+ years of full-stack engineering — C#, .NET Core, ASP.NET Core, SignalR, TypeScript, React, Tailwind, PostgreSQL with row-level security and MSSQL. A seven-year SQL Server, .NET and React engagement closed at 5.0 with the client calling the work \"incredible\" and recommending further hires."
+        "Underneath every one of those systems is 20+ years of full-stack engineering — C#, .NET Core, ASP.NET Core, SignalR, TypeScript, React, Tailwind, PostgreSQL with row-level security and MSSQL. A seven-year SQL Server, .NET and React engagement where the client called the work \"incredible\" and recommended further hires."
       ]
     },
     "skills": {
@@ -116,7 +121,7 @@ export const sections = {
     "contact": {
       "kicker": "Contact",
       "heading": "<span class=\"ln\">Let's build</span><br><span class=\"ln\">something <span class=\"acid\">solid</span></span>",
-      "availability": "Available for AI app development, model integration, model training, and long-term full-stack engagements. Based in Thailand (UTC+7), working worldwide and comfortable across US and European hours."
+      "availability": "Available for AI app development, model integration, model training, and long-term full-stack engagements. Based in Thailand (UTC+7), working worldwide and comfortable across US and European time zones."
     }
   },
   "th": {
@@ -147,6 +152,11 @@ export const sections = {
       {
         "id": "work",
         "title": "ผลงาน",
+        "nav": true
+      },
+      {
+        "id": "examples",
+        "title": "ตัวอย่าง",
         "nav": true
       },
       {
@@ -188,7 +198,7 @@ export const sections = {
       ],
       "paragraphs": [
         "ผมออกแบบ ฝึก และใช้งานระบบ AI ระดับโปรดักชัน: Fine-tune ให้ตรวจจับแม่นยำขึ้นในบริบทเฉพาะทาง และเชื่อมต่อโมเดลเข้ากับแอปพลิเคชันจริง พร้อมความสามารถในการสังเกตและความน่าเชื่อถือที่งานโปรดักชันต้องการ",
-        "ใต้ผิวของทุกระบบเหล่านั้นคือประสบการณ์ Full-Stack มากกว่า 20 ปี — C#, .NET Core, ASP.NET Core, SignalR, TypeScript, React, Tailwind, PostgreSQL ที่มี row-level security และ MSSQL งานสัญญาหนึ่งในเจ็ดปีที่ใช้ SQL Server, .NET และ React ปิดท้ายที่เวอร์ชัน 5.0 โดยลูกค้าเรียกว่า \"น่าทึ่ง\" และแนะนำให้จ้างเพิ่ม"
+        "ใต้ผิวของทุกระบบเหล่านั้นคือประสบการณ์ Full-Stack มากกว่า 20 ปี — C#, .NET Core, ASP.NET Core, SignalR, TypeScript, React, Tailwind, PostgreSQL ที่มี row-level security และ MSSQL งานสัญญาหนึ่งในเจ็ดปีที่ใช้ SQL Server, .NET และ React โดยลูกค้าเรียกว่างาน \"น่าทึ่ง\" และแนะนำให้จ้างเพิ่ม"
       ]
     },
     "skills": {

@@ -87,7 +87,7 @@ export function Work({ n, heading, engagements }: WorkProps) {
               </span>
 
               <div>
-                <h3 className="mb-3 font-display text-[clamp(44px,4.2vw,68px)] font-black uppercase leading-[0.86] th:leading-[1.3] max-[760px]:text-[44px] max-[760px]:mb-2.5">
+                <h3 className="mb-3 font-display text-[clamp(44px,4.2vw,68px)] font-black uppercase leading-[0.86] th:leading-[1.1] max-[760px]:text-[44px] max-[760px]:mb-2.5">
                   {engagement.title}
                 </h3>
                 <p className="mb-4 text-[20px] leading-[1.25] th:leading-[1.45] max-[760px]:text-[18px] max-[760px]:mb-3">

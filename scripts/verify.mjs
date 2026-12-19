@@ -140,19 +140,31 @@ const browser = await chromium.launch({
       links: list ? Array.from(list.querySelectorAll('a')).length : 0,
     }
   })
-  check('the header shows the section links', nav.display === 'flex' && nav.links === 4, JSON.stringify(nav))
+  check('the header shows the section links', nav.display === 'flex' && nav.links === 5, JSON.stringify(nav))
 
-  // The words the copy marks for emphasis carry the acid.
+  // The examples section is in the section list and renders its cards.
+  check('the examples section renders', (await page.locator('#examples article').count()) === 2)
+
+  // The words the copy marks for emphasis: acid blocks in the hero and the
+  // contact headline, acid type in the manifesto.
   const emphasis = await page.evaluate(() => {
     const read = (selector) => {
       const element = document.querySelector(selector)
-      return element ? getComputedStyle(element).color : null
+      if (!element) return null
+      const style = getComputedStyle(element)
+      return { color: style.color, background: style.backgroundColor }
     }
-    return { lead: read('.hero-lead em'), contact: read('.contact-title .acid') }
+    return {
+      lead: read('.hero-lead em'),
+      contact: read('.contact-title .acid'),
+      manifesto: read('.manifesto-title em'),
+    }
   })
   check(
-    'the emphasised words are acid',
-    emphasis.lead === 'rgb(212, 255, 63)' && emphasis.contact === 'rgb(212, 255, 63)',
+    'the emphasised words carry the acid',
+    emphasis.lead?.background === 'rgb(212, 255, 63)' &&
+      emphasis.contact?.background === 'rgb(212, 255, 63)' &&
+      emphasis.manifesto?.color === 'rgb(212, 255, 63)',
     JSON.stringify(emphasis),
   )
 
@@ -221,6 +233,7 @@ const browser = await chromium.launch({
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
   await page.goto(`${base}/th/daniel-franklin/`, { waitUntil: 'networkidle' })
   check('the Thai page declares th', (await page.getAttribute('html', 'lang')) === 'th')
+  check('the body carries the language class', await page.evaluate(() => document.body.classList.contains('th')))
   check('the Thai page is translated', (await page.locator('#skills article').count()) === 24)
   await page.close()
 }

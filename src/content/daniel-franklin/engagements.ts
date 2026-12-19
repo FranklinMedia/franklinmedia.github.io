@@ -7,7 +7,7 @@ export const engagements = {
       "title": "SQL Server, .NET & React",
       "type": "Full Stack",
       "period": "Mar 2019 – Feb 2026",
-      "description": "Seven-year continuous engagement across SQL Server, .NET and React. Closed at 5.0 with the client calling the work \"incredible\" and recommending further hires.",
+      "description": "Seven-year continuous engagement across SQL Server, .NET and React, with the client calling the work \"incredible\" and recommending further hires.",
       "tags": [
         "SQL Server",
         ".NET",
@@ -29,7 +29,7 @@ export const engagements = {
       "title": "Service Bus, cache, SignalR",
       "type": "Azure",
       "period": "Dec 2013 – Sep 2014",
-      "description": "Debugging and fixing distributed systems across messaging, caching and real-time layers. 5.0 rating with a return hire.",
+      "description": "Debugging and fixing distributed systems across messaging, caching and real-time layers, with a return hire.",
       "tags": [
         "Azure",
         "SignalR",
@@ -40,7 +40,7 @@ export const engagements = {
       "title": "Premium identity platform",
       "type": "Azure AD",
       "period": "May 2015 – Jan 2016",
-      "description": "Azure Active Directory Premium work. 5.0 rating with the note: \"Great to work with. I will hire him for additional projects.\"",
+      "description": "Azure Active Directory Premium work, with the note: \"Great to work with. I will hire him for additional projects.\"",
       "tags": [
         "Azure AD",
         "MSSQL",
@@ -75,7 +75,7 @@ export const engagements = {
       "title": "SQL Server, .NET และ React",
       "type": "Full Stack",
       "period": "มี.ค. 2019 – ก.พ. 2026",
-      "description": "งานต่อเนื่องเจ็ดปี ครอบคลุม SQL Server, .NET และ React ปิดท้ายที่ 5.0 โดยลูกค้าเรียกว่างาน \"น่าทึ่ง\" และแนะนำให้จ้างเพิ่ม",
+      "description": "งานต่อเนื่องเจ็ดปี ครอบคลุม SQL Server, .NET และ React โดยลูกค้าเรียกว่างาน \"น่าทึ่ง\" และแนะนำให้จ้างเพิ่ม",
       "tags": [
         "SQL Server",
         ".NET",
@@ -97,7 +97,7 @@ export const engagements = {
       "title": "Service Bus, แคช และ SignalR",
       "type": "Azure",
       "period": "ธ.ค. 2013 – ก.ย. 2014",
-      "description": "ดีบักและแก้ปัญหาระบบกระจายข้ามชั้นข้อความ แคช และเรียลไทม์ คะแนน 5.0 พร้อมการจ้างงานต่อ",
+      "description": "ดีบักและแก้ปัญหาระบบกระจายข้ามชั้นข้อความ แคช และเรียลไทม์ พร้อมการจ้างงานต่อ",
       "tags": [
         "Azure",
         "SignalR",
@@ -108,7 +108,7 @@ export const engagements = {
       "title": "แพลตฟอร์มยืนยันตัวตนระดับพรีเมียม",
       "type": "Azure AD",
       "period": "พ.ค. 2015 – ม.ค. 2016",
-      "description": "งาน Azure Active Directory Premium คะแนน 5.0 พร้อมความคิดเห็นว่า \"ดีที่ได้ทำงานด้วย จะจ้างเพิ่มสำหรับโปรเจกต์อื่น\"",
+      "description": "งาน Azure Active Directory Premium พร้อมความคิดเห็นว่า \"ดีที่ได้ทำงานด้วย จะจ้างเพิ่มสำหรับโปรเจกต์อื่น\"",
       "tags": [
         "Azure AD",
         "MSSQL",
